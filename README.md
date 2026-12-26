@@ -1,4 +1,4 @@
-# LIVELY — Noir Atelier (v7.0)
+# LIVELY — Noir Atelier (v8.0 Rigged Engine)
 
 **The entire system was deleted and rebuilt from zero.** New architecture, new code in every file (~2,650 lines written fresh), elite feature set, ultra-realism rendering — with every feature from v1–v6 retained and elevated.
 
@@ -7,6 +7,12 @@ Live: https://lively-olive.vercel.app
 ## What was scrapped → rebuilt
 - **Design:** "Noir Atelier" — warm charcoal, bone white, muted champagne hairlines, flat surfaces, serif display type, generous negative space. Applied across every studio.
 - **Engines:** `Character2D.jsx` (procedural SVG, full wardrobe/jewellery/patterns/cloth wind), `Character3D.jsx` (Three.js PBR pro studio), `PhotoEditor.jsx` (layered editor + tear), `AIDirector.js` (creative direction), `App.jsx` (Live Studio with WebM recording, Photo Lab, Projects, Library, Admin, Settings).
+
+## v8 Sophisticated 3D Engine — real rigged humanoids
+- **Models:** Michelle (Mixamorig rig + Samba Dance clip), X Bot (66-bone Mixamo rig + idle/run/walk clips), RobotExpressive (14 clips) — real skinned GLB humanoids self-hosted in `src/assets/models/`, NOT primitive-glued spheres.
+- **Bone rig:** canonical bone map (Mixamorig + RobotExpressive), height-normalised to 1.8u, bone sculpting (head/chest/belly/shoulder/limb), clip playback with crossfade, additive rig pose offsets, TransformControls per bone.
+- **Bone-attached wardrobe:** hair/hood/ears, cape, belt, scarf, necklace, watch, bag, headwear (headphones/cap/crown/bow/antenna/earrings), hand props — all follow the skeleton; garment tear + touch reactions preserved.
+- **Studio:** 8s keyframe timeline on rig+root, per-part PBR overrides, bloom/DOF, GLB/OBJ/PNG/WebP/turnaround exports.
 
 ## Ultra realism pipeline (3D)
 - ACES filmic tone mapping + exposure control, sRGB output, PMREM RoomEnvironment IBL
