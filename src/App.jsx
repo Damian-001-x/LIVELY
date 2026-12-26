@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CharacterSVG, CHAR_DEFAULT, CHAR_PRESETS, randomCharacter, SWATCHES, POSES, SPECIES, BG_KEYS } from './engine/Character.jsx';
 import { ANIMATION_STYLES, FILTER_PRESETS, directScene, suggestName } from './engine/aiDirector.js';
+const Character3DStudio = React.lazy(() => import('./engine/Character3D.jsx'));
+const PhotoEditor = React.lazy(() => import('./engine/PhotoEditor.jsx'));
 import { createClient } from '@supabase/supabase-js';
 
 /* ---------- storage helpers ---------- */
@@ -291,13 +293,23 @@ export default function App() {
     } catch (e) { setConnStatus(s => ({ ...s, supabase: 'error: ' + (e.message || e) })); }
   };
 
+  const addRenderedAsset = (url, name) => {
+    const asset = { id: uid(), name, kind: 'image', url };
+    setAssets(a => [asset, ...a]);
+    const start = project.clips.reduce((m, c) => Math.max(m, c.start + c.duration), 0);
+    const clip = { id: uid(), assetId: asset.id, name, kind: 'image', url, start, duration: 6, trim: 0, volume: 80, speed: 1, scale: 100, x: 0, y: 0, opacity: 100 };
+    updateProject({ clips: [...project.clips, clip] }); setSelClip(clip.id); setTime(start); setView('studio');
+    say(`“${name}” sent to the Live Stage 🎬`);
+  };
   const signedIn = user.name !== 'Guest Creator';
   const sel = project.clips.find(c => c.id === selClip);
   const NAV = [
     { sec: 'Create' },
     { id: 'studio', icon: '🎬', label: 'Live Studio' },
     { id: 'characters', icon: '🎭', label: 'Characters' },
+    { id: 'characters3d', icon: '🧊', label: 'Character 3D 360°' },
     { id: 'photo', icon: '🖼️', label: 'Photo Lab' },
+    { id: 'photoshop', icon: '🎨', label: 'Photoshop Pro' },
     { id: 'styles', icon: '✨', label: 'Animation Styles' },
     { id: 'ai', icon: '🤖', label: 'AI Director' },
     { sec: 'Manage' },
@@ -321,10 +333,12 @@ export default function App() {
 
       <main className="main">
         <div className="topbar">
-          <div><h1>{view === 'studio' && '🎬 Live Studio'}{view === 'characters' && '🎭 Character Generator'}{view === 'photo' && '🖼️ Photo Lab'}{view === 'styles' && '✨ Animation Styles'}{view === 'ai' && '🤖 AI Director'}{view === 'library' && '📁 Media Library'}{view === 'projects' && '🎞️ Projects'}{view === 'admin' && '🛡️ Admin Console'}{view === 'settings' && '⚙️ Connectors & Settings'}</h1>
+          <div><h1>{view === 'studio' && '🎬 Live Studio'}{view === 'characters' && '🎭 Character Generator'}{view === 'characters3d' && '🧊 360° 3D Character Creator'}{view === 'photoshop' && '🎨 Photoshop Pro'}{view === 'photo' && '🖼️ Photo Lab'}{view === 'styles' && '✨ Animation Styles'}{view === 'ai' && '🤖 AI Director'}{view === 'library' && '📁 Media Library'}{view === 'projects' && '🎞️ Projects'}{view === 'admin' && '🛡️ Admin Console'}{view === 'settings' && '⚙️ Connectors & Settings'}</h1>
           <p>{view === 'studio' && 'Edit video & photo live, add animated characters, record & export — in your browser.'}
              {view === 'characters' && 'Generate live animated characters. Every slider changes the character instantly.'}
              {view === 'photo' && 'Grade any photo with pro adjustments and one-tap presets.'}
+             {view === 'characters3d' && 'Orbit your character in full 360°, restyle its materials & lighting, export PNG, turnaround sheet or GLB.'}
+             {view === 'photoshop' && 'Layers, brushes, blend modes, selections, crop, text & shapes — a full Photoshop-grade editor.'}
              {view === 'styles' && 'Fourteen motion styles. Apply one to your whole stage.'}
              {view === 'ai' && 'Describe the scene. The director casts, styles, grades and scripts it.'}
              {view === 'library' && 'All your uploads & samples. Click + Timeline to add a clip.'}
@@ -469,6 +483,12 @@ export default function App() {
             </div>
           </div>
         </div>}
+
+        {/* ============ 3D CHARACTER ============ */}
+        {view === 'characters3d' && <React.Suspense fallback={<div className="card">🧊 Loading 3D engine…</div>}><Character3DStudio say={say} onSendToStage={(url, name) => { addRenderedAsset(url, name); }} /></React.Suspense>}
+
+        {/* ============ PHOTOSHOP ============ */}
+        {view === 'photoshop' && <React.Suspense fallback={<div className="card">🎨 Loading Photoshop Pro…</div>}><PhotoEditor say={say} onSendToStage={(url, name) => { addRenderedAsset(url, name); }} /></React.Suspense>}
 
         {/* ============ STYLES ============ */}
         {view === 'styles' && <div>
