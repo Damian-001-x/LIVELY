@@ -95,3 +95,21 @@ be a Supabase `lively_profiles.role = 'admin'` row enforced by RLS.
 
 **✦ Elite system outlook design**
 - Whole application re-skinned in a **gold-obsidian** luxury theme: gold-gradient logo, nav, primary buttons, segmented controls, switches, cards, stage frame and scrollbars over deep obsidian panels; gold focus rings and gradient headings.
+
+## v6.0 — Total Rebuild: Luxury Minimal + Advanced 3D Pro Editor
+
+The entire system was scrapped and rebuilt ("scrap it all — keep the features, change everything else"), keeping every v1–v5 feature while adding a professional-grade 3D editing system and a clean **luxury-minimal** outlook: warm charcoal, bone white, muted champagne, hairline borders, flat surfaces and elegant serif display type with generous negative space.
+
+**🏭 Full pro editor (3D Studio)**
+- **Scene Outliner** — named hierarchy (root, head, torso, hips, arms, legs, garments, accessories, lighting); click parts in the viewport (raycast) or outliner to select, with a gold selection box.
+- **Transform gizmo** — real Three.js TransformControls: Move/Rotate/Scale (W/E/R, X toggles), World/Local space, per-node reset; edits persist across rebuilds.
+- **Animation timeline** — 8s sequencer with playhead scrubbing, play/pause, draggable ruler and ◆ keyframes that capture rig pose + root transform and interpolate smoothly.
+- **Rig & pose offsets** — head tilt/turn, arm raises, spine bend, leg spread, crouch — all keyframeable.
+- **Sculpt morphs** — belly & chest sliders alongside height/head/shoulder/limb proportions.
+- **Per-part materials** — override any selected node's finish (matte/glossy/metallic/clay/neon), colour, roughness & metalness; stored in cast/exports.
+
+**🎬 Cinematic system**
+- Lens **FOV** control (24°–90°), **bloom** post-processing (UnrealBloom), **depth of field** (BokehPass focused at orbit distance), lighting rigs, camera presets and turntable.
+
+**✦ Luxury minimal outlook**
+- Stylesheet rewritten from scratch: serif wordmark/headings, hairline panels, flat champagne controls, calm obsidian-charcoal surfaces — applied consistently to Live Studio, 2D Character, 3D Editor, Photoshop Pro and admin views. All v1–v5 features (wardrobe sets, patterns, jewellery, tear, jiggle physics, ultra exports, AI Director…) retained.

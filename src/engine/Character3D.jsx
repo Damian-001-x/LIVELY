@@ -3,6 +3,11 @@ import * as THREE from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { OBJExporter } from 'three/examples/jsm/exporters/OBJExporter.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
 import { SWATCHES } from './Character.jsx';
 
 export const CHAR3D_DEFAULT = {
@@ -13,8 +18,16 @@ export const CHAR3D_DEFAULT = {
   bottomStyle: 'pants', bottomColor: '#334155', jacket: false, jacketColor: '#111827', hood: false, belt: false, cape: false, capeColor: '#dc2626', clothWind: 1,
   quality: 'balanced', envMap: true, physics: 'natural', jiggle: 1, bounce: 1, tearMode: false,
   sleeveStyle: 'long', collar: 'crew', shoeStyle: 'sneakers', pattern: 'solid', gloves: false,
-  acc: [], metal: 'gold', scarfColor: '#dc2626', bagColor: '#92400e'
+  acc: [], metal: 'gold', scarfColor: '#dc2626', bagColor: '#92400e',
+  belly: 1, chest: 1, rig: { headTilt: 0, headTurn: 0, armL: 0, armR: 0, legSpread: 0, spineBend: 0, crouch: 0 },
+  camFov: 50, bloom: 0, dof: false, partMats: {}
 };
+export const NODE_DEFS = [
+  ['root', 'Character Root', '🧍'], ['head', 'Head', '◉'], ['torso', 'Torso', '⬍'], ['hips', 'Hips', '⬌'],
+  ['armL', 'Arm · Left', '╲'], ['armR', 'Arm · Right', '╱'], ['legL', 'Leg · Left', '╲'], ['legR', 'Leg · Right', '╱'],
+  ['jacket', 'Layered Jacket', '🧥'], ['cape', 'Cape', '🦸'], ['skirt', 'Skirt', '👗'], ['belt', 'Belt', '▭'],
+  ['scarf', 'Scarf', '🧣'], ['bag', 'Bag', '👜'], ['lighting', 'Lighting Rig', '💡'],
+];
 export const CHAR3D_PRESETS = [
   { ...CHAR3D_DEFAULT, name: 'Nova-3D', species: 'human', hairStyle: 'spiky', outfit: 'hoodie', outfitColor: '#7c3aed', accessory: 'headphones', prop: 'mic', pose: 'wave', finish: 'matte', light: 'neon', backdrop: '#0b1026', skinTex: 'glitter', acc: ['necklace', 'earrings', 'watch'], metal: 'gold', jacket: true, jacketColor: '#111827', cape: true, capeColor: '#7c3aed', belt: true, bottomStyle: 'pants', bottomColor: '#1e3a8a', clothWind: 1.2, quality: 'ultra', physics: 'cartoon', jiggle: 1.4, bounce: 1.3 },
   { ...CHAR3D_DEFAULT, name: 'Pixel-3D', species: 'robot', skin: '#dbeafe', hairStyle: 'mohawk', hairColor: '#f472b6', outfit: 'armor', outfitColor: '#94a3b8', accessory: 'antenna', prop: 'gamepad', pose: 'dance', finish: 'metallic', light: 'neon', backdrop: '#020617' },
@@ -52,7 +65,10 @@ function random3D(base) {
     sleeveStyle: rnd(['long','long','short','none']), collar: rnd(['crew','turtleneck','none']), shoeStyle: rnd(['sneakers','boots','heels']),
     pattern: rnd(['solid','solid','stripes','checker','camo','stars']), gloves: Math.random() > 0.65,
     acc: [...new Set(Array.from({length: Math.floor(Math.random()*4)}, () => rnd(['headphones','glasses','sunglasses','cap','crown','bow','earrings','necklace','watch','scarf','bag'])))],
-    metal: rnd(['gold','silver','rose']), scarfColor: rnd(SWATCHES.outfit), bagColor: rnd(SWATCHES.outfit)
+    metal: rnd(['gold','silver','rose']), scarfColor: rnd(SWATCHES.outfit), bagColor: rnd(SWATCHES.outfit),
+    belly: +(0.85+Math.random()*0.4).toFixed(2), chest: +(0.85+Math.random()*0.35).toFixed(2),
+    rig: { headTilt: +(Math.random()*0.3-0.15).toFixed(2), headTurn: +(Math.random()*0.5-0.25).toFixed(2), armL: +(Math.random()*0.4-0.2).toFixed(2), armR: +(Math.random()*0.4-0.2).toFixed(2), legSpread: +(Math.random()*0.2).toFixed(2), spineBend: +(Math.random()*0.2-0.1).toFixed(2), crouch: +(Math.random()*0.3).toFixed(2) },
+    camFov: rnd([35, 50, 50, 65]), bloom: rnd([0, 0, 0.45, 0.8]), dof: Math.random() > 0.75, partMats: {}
   };
 }
 
@@ -131,6 +147,7 @@ function buildCharacter(cfg) {
   else if (cfg.outfit === 'armor') { torsoMesh = mesh(new THREE.BoxGeometry(0.88 * cfg.shoulder, 1.15, 0.55), mat('#94a3b8', cfg), 0, 0.68, 0); }
   else { torsoMesh = mesh(new THREE.CylinderGeometry(0.44 * cfg.shoulder, 0.34 * cfg.shoulder, 1.12, 24), outfitM, 0, 0.66, 0); }
   torso.add(torsoMesh);
+  torsoMesh.scale.set(cfg.belly || 1, cfg.chest || 1, cfg.belly || 1);
   if (cfg.collar === 'turtleneck') torso.add(mesh(new THREE.CylinderGeometry(0.27, 0.31, 0.36, 20), outfitM, 0, 1.28, 0));
   if (cfg.collar === 'crew') { const col = mesh(new THREE.TorusGeometry(0.28, 0.065, 10, 22), outfitM, 0, 1.24, 0); col.rotation.x = Math.PI / 2; torso.add(col); }
   if (cfg.outfit === 'armor') {
@@ -231,7 +248,10 @@ function buildCharacter(cfg) {
   if (cfg.prop === 'star') hand.add(mesh(new THREE.OctahedronGeometry(0.22), mat('#facc15', cfg, { emissive: '#facc15' }), 0, 0.18, 0.12));
   if (cfg.prop === 'skateboard') { const b = mesh(new THREE.BoxGeometry(1.15, 0.07, 0.36), mat('#f97316', cfg), 0.1, -1.18, 0.3); parts.armR.parent.add(b); /* attached near feet via torso group coords */ b.position.set(0.3, -1.40, 0.2); [-0.35, 0.35].forEach(x => { const w = mesh(new THREE.SphereGeometry(0.09, 12, 10), darkM, 0.3 + x, -1.41, 0.2); parts.armR.parent.add(w); }); }
   root.scale.setScalar(cfg.height);
-  return { group: root, parts };
+  // pro-editor node identities (outliner / gizmo / raycast selection)
+  const nodeMap = { root, head: parts.head, torso: parts.torso, hips: parts.hips, armL: parts.armL, armR: parts.armR, legL: parts.legL, legR: parts.legR, jacket: parts.jacket, cape: parts.cape, skirt: parts.skirt, belt: parts.belt, scarf: parts.scarf, bag: parts.bag };
+  Object.entries(nodeMap).forEach(([id, obj]) => { if (obj) obj.userData.nodeId = id; });
+  return { group: root, parts, nodeMap };
 }
 
 function applyPose(parts, cfg, t) {
@@ -251,6 +271,12 @@ function applyPose(parts, cfg, t) {
     case 'spin': /* handled by turntable via pose flag */ armL.rotation.z = 1.4; armR.rotation.z = -1.4; hips.position.y = 1.34 + Math.abs(Math.sin(t * 4)) * 0.06; break;
     default: hips.position.y = 1.32 + Math.sin(t * 2.2) * 0.035; armL.rotation.x = Math.sin(t * 2.2) * 0.08; armR.rotation.x = -Math.sin(t * 2.2) * 0.08;
   }
+  const rig = cfg.rig || {};
+  head.rotation.z += rig.headTilt || 0; head.rotation.y += rig.headTurn || 0;
+  armL.rotation.z += rig.armL || 0; armR.rotation.z += rig.armR || 0;
+  legL.rotation.z += rig.legSpread || 0; legR.rotation.z -= rig.legSpread || 0;
+  torso.rotation.x += rig.spineBend || 0; torso.rotation.z += (rig.spineBend || 0) * 0.4;
+  hips.position.y -= (rig.crouch || 0) * 0.45;
   const wind = cfg.clothWind ?? 1;
   if (parts.cape) { parts.cape.rotation.x = 0.14 * wind + Math.sin(t * 2.7) * 0.1 * wind + Math.abs(Math.sin(t * 5.2)) * 0.08 * wind; parts.cape.rotation.z = Math.sin(t * 2.2) * 0.05 * wind; }
   if (parts.skirt) { parts.skirt.rotation.x = Math.sin(t * 3.1) * 0.06 * wind; parts.skirt.rotation.z = Math.sin(t * 2.4) * 0.07 * wind; }
@@ -268,8 +294,16 @@ export default function Character3DStudio({ say, onSendToStage }) {
   const [showGround, setShowGround] = useState(true);
   const [viewLabel, setViewLabel] = useState('¾ View');
   const [touchLabel, setTouchLabel] = useState('👆 Tap the character — head, torso, arms & legs all react!');
+  const [selNode, setSelNode] = useState('root');
+  const [gizmoMode, setGizmoMode] = useState('translate');
+  const [gizmoSpace, setGizmoSpace] = useState('world');
+  const [gizmoOn, setGizmoOn] = useState(true);
+  const [keys, setKeys] = useState([]);
+  const [tlTime, setTlTime] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const TL_DUR = 8;
   const stateRef = useRef({ cfg, turntable, wireframe, showGround });
-  stateRef.current = { cfg, turntable, wireframe, showGround };
+  stateRef.current = { cfg, turntable, wireframe, showGround, selNode, gizmoMode, gizmoSpace, gizmoOn, keys, tlTime, playing };
   useEffect(() => localStorage.setItem('lively_char3d', JSON.stringify(cfg)), [cfg]);
   const set = p => setCfg(c => ({ ...c, ...p }));
 
@@ -293,7 +327,9 @@ export default function Character3DStudio({ say, onSendToStage }) {
     groundDisc.rotation.x = -Math.PI / 2; groundDisc.receiveShadow = true; ground.add(groundDisc);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.015, 8, 80), new THREE.MeshBasicMaterial({ color: 0x22d3ee }));
     ring.rotation.x = Math.PI / 2; ring.position.y = 0.012; ground.add(ring);
-    let char = null, parts = null;
+    let char = null, parts = null, nodeMap = {};
+    const nodeXforms = {}, baseXforms = {};
+    let tc = null, composer = null, bloomPass = null, bokehPass = null, userRootRotY = 0;
 
     function applyLights(kind) {
       while (lightGroup.children.length) { const c = lightGroup.children.pop(); lightGroup.remove(c); }
@@ -312,20 +348,22 @@ export default function Character3DStudio({ say, onSendToStage }) {
     }
     function rebuild(c) {
       if (char) { scene.remove(char); char.traverse(o => { o.geometry?.dispose?.(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.map?.dispose?.(); m.dispose?.(); }); }); }
-      const built = buildCharacter(c); char = built.group; parts = built.parts; scene.add(char);
+      const built = buildCharacter(c); char = built.group; parts = built.parts; nodeMap = built.nodeMap || {}; scene.add(char);
+      Object.entries(nodeMap).forEach(([id, o]) => { if (o && o.position) baseXforms[id] = { p: o.position.toArray(), r: o.rotation.toArray(), s: o.scale.toArray() }; });
+      applyStoredXforms(); applyPartMats(c);
       char.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.wireframe = stateRef.current.wireframe); });
     }
     function setCam() {
       const sp = Math.sin(orbit.phi), x = orbit.radius * sp * Math.sin(orbit.theta), y = orbit.radius * Math.cos(orbit.phi), z = orbit.radius * sp * Math.cos(orbit.theta);
       camera.position.set(orbit.target.x + x, orbit.target.y + y, orbit.target.z + z); camera.lookAt(orbit.target);
     }
-    function resize() { const w = mount.clientWidth || 600, h = mount.clientHeight || 500; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+    function resize() { const w = mount.clientWidth || 600, h = mount.clientHeight || 500; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (composer) composer.setSize(w, h); }
     const ro = new ResizeObserver(resize); ro.observe(mount); resize();
 
     // orbit controls (custom, pointer + pinch + wheel)
     const pointers = new Map(); let dragging = false, lx = 0, ly = 0, pinchD = 0;
     const el = renderer.domElement;
-    el.addEventListener('pointerdown', e => { pointers.set(e.pointerId, [e.clientX, e.clientY]); dragging = true; lx = e.clientX; ly = e.clientY; el.setPointerCapture(e.pointerId); el.style.cursor = 'grabbing'; });
+    el.addEventListener('pointerdown', e => { if (tc && tc.dragging) return; pointers.set(e.pointerId, [e.clientX, e.clientY]); dragging = true; lx = e.clientX; ly = e.clientY; el.setPointerCapture(e.pointerId); el.style.cursor = 'grabbing'; });
     el.addEventListener('pointermove', e => {
       if (!pointers.has(e.pointerId)) return;
       pointers.set(e.pointerId, [e.clientX, e.clientY]);
@@ -498,7 +536,7 @@ export default function Character3DStudio({ say, onSendToStage }) {
           if (reaction.kind === 'spin') rotY += (1 - Math.pow(1 - k, 3)) * Math.PI * 2;
         }
       }
-      char.rotation.y = rotY;
+      char.rotation.y = rotY + userRootRotY;
     }
 
     function captureAt(mult) {
@@ -514,6 +552,13 @@ export default function Character3DStudio({ say, onSendToStage }) {
     apiRef.current = {
       setView(theta, phi, label) { orbit.theta = theta; orbit.phi = phi; setViewLabel(label); },
       triggerReaction(kind) { triggerReaction(kind); },
+      selectNode(id) { setSelNode(id); },
+      resetNode(id) { const o = nodeObj(id); const b = baseXforms[id]; if (o && b) { o.position.fromArray(b.p); if (o !== char) o.rotation.fromArray(b.r); else userRootRotY = b.r[1] || 0; o.scale.fromArray(b.s); } delete nodeXforms[id]; },
+      resetAllNodes() { Object.keys(nodeXforms).forEach(id => apiRef.current.resetNode(id)); },
+      addKeyframe(t) {
+        const snap = { t: +t.toFixed(2), rig: { ...(stateRef.current.cfg.rig || {}) }, root: char ? { p: char.position.toArray(), ry: userRootRotY } : { p: [0, 0, 0], ry: 0 } };
+        setKeys(prev => [...prev.filter(k => Math.abs(k.t - t) > 0.01), snap].sort((a, b) => a.t - b.t));
+      },
       capturePNG() {
         const q = stateRef.current.cfg.quality;
         return captureAt(q === 'ultra' ? 2.5 : q === 'draft' ? 1 : 1.6).toDataURL('image/png');
@@ -540,6 +585,90 @@ export default function Character3DStudio({ say, onSendToStage }) {
       }
     };
 
+    /* ===== PRO EDITOR: transform gizmo, selection, post FX, keyframes ===== */
+    function nodeObj(id) { if (!id || id === 'root') return char; if (id === 'lighting') return lightGroup; return (nodeMap && nodeMap[id]) || char; }
+    function applyStoredXforms() {
+      Object.entries(nodeXforms).forEach(([id, x]) => { const o = nodeObj(id); if (!o) return; o.position.fromArray(x.p); if (o !== char) o.rotation.fromArray(x.r); else userRootRotY = x.r[1] || 0; o.scale.fromArray(x.s); });
+    }
+    function applyPartMats(c) {
+      const pm = c.partMats || {};
+      Object.entries(pm).forEach(([id, ov]) => {
+        const obj = nodeObj(id); if (!obj || id === 'lighting' || id === 'root') return;
+        obj.traverse(o => {
+          if (!o.isMesh || !o.material || Array.isArray(o.material)) return;
+          const m = o.material.clone(); const fin = ov.finish || 'matte';
+          if (fin === 'glossy') { m.roughness = 0.22; m.metalness = 0.05; }
+          else if (fin === 'metallic') { m.roughness = 0.3; m.metalness = 0.95; }
+          else if (fin === 'clay') { m.roughness = 1; m.metalness = 0; }
+          else if (fin === 'neon') { m.roughness = 0.4; m.metalness = 0.1; m.emissive = new THREE.Color(ov.color || '#bfa05f'); m.emissiveIntensity = 1.15; }
+          else { m.roughness = 0.85; m.metalness = 0; }
+          if (ov.color && fin !== 'neon') m.color.set(ov.color);
+          if (ov.rough != null) m.roughness = ov.rough;
+          if (ov.metal != null) m.metalness = ov.metal;
+          o.material = m;
+        });
+      });
+    }
+    try {
+      composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      bloomPass = new UnrealBloomPass(new THREE.Vector2(800, 600), 0, 0.55, 0.82);
+      composer.addPass(bloomPass);
+      bokehPass = new BokehPass(scene, camera, { focus: 6.0, aperture: 0.0009, maxblur: 0.008 });
+      bokehPass.enabled = false;
+      composer.addPass(bokehPass);
+    } catch (e) { composer = null; }
+    try {
+      tc = new TransformControls(camera, el);
+      tc.size = 0.85;
+      scene.add(tc.getHelper ? tc.getHelper() : tc);
+      tc.addEventListener('objectChange', () => {
+        const o = tc.object; if (!o) return;
+        const id = o.userData.nodeId || (o === lightGroup ? 'lighting' : 'root');
+        if (o === char) userRootRotY = o.rotation.y;
+        nodeXforms[id] = { p: o.position.toArray(), r: o.rotation.toArray(), s: o.scale.toArray() };
+      });
+    } catch (e) { tc = null; }
+    const selBox = new THREE.Box3Helper(new THREE.Box3(), 0xbfa05f); selBox.visible = false; scene.add(selBox);
+    // click-to-select node (small movements only, so orbiting still works)
+    let downX = 0, downY = 0;
+    el.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; });
+    el.addEventListener('pointerup', e => {
+      if (tc && tc.dragging) return;
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6 || !char) return;
+      const rect = el.getBoundingClientRect();
+      const nd = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+      raycaster.setFromCamera(nd, camera);
+      const hit = raycaster.intersectObject(char, true)[0];
+      if (!hit) return;
+      let o = hit.object;
+      while (o && !o.userData.nodeId) o = o.parent;
+      if (o && o.userData.nodeId) setSelNode(o.userData.nodeId);
+    });
+    // keyboard: W/E/R gizmo modes, X toggle gizmo
+    const onKey = (e) => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'w' || e.key === 'W') setGizmoMode('translate');
+      if (e.key === 'e' || e.key === 'E') setGizmoMode('rotate');
+      if (e.key === 'r' || e.key === 'R') setGizmoMode('scale');
+      if (e.key === 'x' || e.key === 'X') setGizmoOn(v => !v);
+    };
+    window.addEventListener('keydown', onKey);
+    function keysAt(t) {
+      const ks = stateRef.current.keys || [];
+      if (!ks.length) return null;
+      const sorted = [...ks].sort((a, b) => a.t - b.t);
+      let a = sorted[0], b = sorted[sorted.length - 1];
+      if (t <= a.t) return { rig: a.rig, root: a.root };
+      if (t >= b.t) return { rig: b.rig, root: b.root };
+      for (let i = 0; i < sorted.length - 1; i++) { if (t >= sorted[i].t && t <= sorted[i + 1].t) { a = sorted[i]; b = sorted[i + 1]; break; } }
+      const k = (t - a.t) / Math.max(0.0001, b.t - a.t), L = (u, v) => u + (v - u) * k;
+      const rig = {};
+      Object.keys(a.rig || {}).forEach(key => { rig[key] = L(a.rig[key] || 0, b.rig[key] != null ? b.rig[key] : (a.rig[key] || 0)); });
+      return { rig, root: { p: [0, 1, 2].map(i => L(a.root.p[i], b.root.p[i])), ry: L(a.root.ry || 0, b.root.ry || 0) } };
+    }
+
     rebuild(stateRef.current.cfg); applyLights(stateRef.current.cfg.light); applyQuality(stateRef.current.cfg.quality);
     scene.background = new THREE.Color(stateRef.current.cfg.backdrop);
     scene.fog = new THREE.Fog(new THREE.Color(stateRef.current.cfg.backdrop), 12, 26);
@@ -557,13 +686,29 @@ export default function Character3DStudio({ say, onSendToStage }) {
         scene.background = new THREE.Color(st.cfg.backdrop); if (scene.fog) scene.fog.color = new THREE.Color(st.cfg.backdrop);
         ground.visible = st.showGround;
       }
-      if ((st.turntable || st.cfg.pose === 'spin') && !dragging) orbit.theta += dt * (st.cfg.pose === 'spin' ? 1.6 : 0.55);
-      if (parts) applyPose(parts, st.cfg, now / 1000);
+      if ((st.turntable || st.cfg.pose === 'spin') && !dragging && !tc?.dragging) orbit.theta += dt * (st.cfg.pose === 'spin' ? 1.6 : 0.55);
+      if (st.playing) { let nt = st.tlTime + dt; if (nt > 8) nt = 0; stateRef.current.tlTime = nt; if (!loop._lt || Math.abs(nt - loop._lt) > 0.03) { loop._lt = nt; setTlTime(nt); } }
+      if (parts) {
+        const ki = keysAt(st.tlTime);
+        if (ki && char) { applyPose(parts, { ...st.cfg, rig: ki.rig }, now / 1000); char.position.set(ki.root.p[0], ki.root.p[1], ki.root.p[2]); userRootRotY = ki.root.ry || 0; }
+        else applyPose(parts, st.cfg, now / 1000);
+      }
       applyReaction(now); updateFx(now); applyPhysics(now, dt); updateFalling(dt);
-      setCam(); renderer.render(scene, camera);
+      if (tc) {
+        const gk = st.selNode + '|' + st.gizmoMode + '|' + st.gizmoSpace + '|' + st.gizmoOn;
+        if (gk !== loop._gk) { loop._gk = gk; tc.setMode(st.gizmoMode); tc.setSpace(st.gizmoSpace); tc.visible = !!st.gizmoOn; tc.enabled = !!st.gizmoOn; const o = nodeObj(st.selNode); if (st.gizmoOn && o) tc.attach(o); else { try { tc.detach(); } catch (e) {} } }
+      }
+      if (char && st.selNode) { const so = nodeObj(st.selNode); if (so) { selBox.visible = true; selBox.box.setFromObject(so); } else selBox.visible = false; }
+      setCam();
+      const fov = st.cfg.camFov || 50; if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+      if (composer && ((st.cfg.bloom || 0) > 0 || st.cfg.dof)) {
+        if (bloomPass) bloomPass.strength = st.cfg.bloom || 0;
+        if (bokehPass) { bokehPass.enabled = !!st.cfg.dof; try { if (bokehPass.uniforms && bokehPass.uniforms['focus']) bokehPass.uniforms['focus'].value = orbit.radius; } catch (e) {} }
+        composer.render();
+      } else renderer.render(scene, camera);
     };
     raf = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); el.remove(); };
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', onKey); try { tc && tc.detach && tc.detach(); tc && tc.dispose && tc.dispose(); } catch (e) {} renderer.dispose(); el.remove(); };
   }, []);
 
   const dl = (href, name) => { const a = document.createElement('a'); a.href = href; a.download = name; a.click(); };
@@ -578,21 +723,82 @@ export default function Character3DStudio({ say, onSendToStage }) {
 
   const Seg = ({ label, val, opts, on }) => <div className="field"><label>{label}</label><div className="seg">{opts.map(o => <button key={o} className={val === o ? 'on' : ''} onClick={() => on(o)}>{o}</button>)}</div></div>;
   const Slider = ({ label, k, mn, mx, st = 0.05, u = '×' }) => <div className="range-row"><span>{label}</span><input type="range" min={mn} max={mx} step={st} value={cfg[k]} onChange={e => set({ [k]: +e.target.value })} /><b>{Number(cfg[k]).toFixed(2)}{u}</b></div>;
+  const InSlider = ({ label, val, mn, mx, st = 0.01, on, fmt }) => <div className="range-row"><span>{label}</span><input type="range" min={mn} max={mx} step={st} value={val} onChange={e => on(+e.target.value)} /><b>{fmt ? fmt(val) : Number(val).toFixed(2)}</b></div>;
+  const RigSlider = ({ label, k, mn = -1, mx = 1 }) => { const rig = cfg.rig || {}; return <div className="range-row"><span>{label}</span><input type="range" min={mn} max={mx} step={0.02} value={rig[k] || 0} onChange={e => set({ rig: { ...rig, [k]: +e.target.value } })} /><b>{Number(rig[k] || 0).toFixed(2)}</b></div>; };
+  const selOv = (cfg.partMats || {})[selNode] || {};
+  const setMat = (patch) => set({ partMats: { ...(cfg.partMats || {}), [selNode]: { ...selOv, ...patch } } });
+  const clearMat = () => { const pm = { ...(cfg.partMats || {}) }; delete pm[selNode]; set({ partMats: pm }); };
+  const visFlag = { jacket: cfg.jacket, cape: cfg.cape, belt: cfg.belt, skirt: cfg.bottomStyle === 'skirt', scarf: (cfg.acc || []).includes('scarf'), bag: (cfg.acc || []).includes('bag') };
+  const visibleNodes = NODE_DEFS.filter(([id]) => (id in visFlag ? visFlag[id] : true));
+  const selLabel = (NODE_DEFS.find(n => n[0] === selNode) || [])[1] || selNode;
 
   return <div>
     <div className="preset-row">{CHAR3D_PRESETS.map((p, i) => <button key={i} className="preset" onClick={() => setCfg({ ...p })}><div style={{ fontSize: 34, padding: '14px 0' }}>{i === 1 ? '🤖' : i === 2 ? '🧸' : i === 5 ? '🦊' : i === 4 ? '👽' : i === 3 ? '🛹' : '🎧'}</div><div className="small"><b>{p.name}</b><br /><span className="muted">{p.species} · {p.finish}</span></div></button>)}</div>
-    <div className="grid" style={{ gridTemplateColumns: 'minmax(0,1fr) 370px' }} id="c3d-grid">
-      <style>{`@media(max-width:1000px){#c3d-grid{grid-template-columns:1fr!important}}`}</style>
+    <div className="ed-grid">
+      {/* ── Left: outliner + transform tools ── */}
       <div>
-        <div className="stage-wrap" style={{ position: 'relative', height: 560, borderRadius: 20 }}>
-          <div ref={mountRef} style={{ position: 'absolute', inset: 0 }} />
-          <div style={{ position: 'absolute', top: 12, left: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <span className="chip" style={{ background: 'rgba(0,0,0,.55)' }}>🧭 {viewLabel}</span>
-            <span className="chip" style={{ background: 'rgba(0,0,0,.55)' }}>🖱 Drag to orbit 360° · scroll to zoom · pinch on touch</span><span className="chip" style={{ background: 'rgba(236,72,153,.75)', color: '#fff' }}>{touchLabel}</span>
+        <div className="ed-panel">
+          <p className="ed-panel-head">Scene Outliner</p>
+          <div className="outliner">
+            {visibleNodes.map(([id, label, icon]) => <button key={id} className={`node-row ${selNode === id ? 'sel' : ''}`} onClick={() => setSelNode(id)}><span className="nic">{icon}</span><span>{label}</span>{(cfg.partMats || {})[id] && <span className="nkey" title="Material override">◆mat</span>}<span className="nkey">{id}</span></button>)}
           </div>
-          <div style={{ position: 'absolute', bottom: 12, left: 12, display: 'flex', gap: 7, flexWrap: 'wrap' }}>
+          <p className="small muted" style={{ marginTop: 10 }}>Click a part in the viewport or outliner to select it. Gold box = selection.</p>
+          <div className="ed-sec" style={{ marginTop: 18 }}>
+            <p className="ed-panel-head">Transform Gizmo</p>
+            <div className="gizmo-bar">
+              <div className="seg">
+                <button className={gizmoMode === 'translate' ? 'on' : ''} onClick={() => setGizmoMode('translate')}>✥ Move · W</button>
+                <button className={gizmoMode === 'rotate' ? 'on' : ''} onClick={() => setGizmoMode('rotate')}>⟳ Rotate · E</button>
+                <button className={gizmoMode === 'scale' ? 'on' : ''} onClick={() => setGizmoMode('scale')}>⤢ Scale · R</button>
+              </div>
+              <div className="seg">
+                <button className={gizmoSpace === 'world' ? 'on' : ''} onClick={() => setGizmoSpace('world')}>World</button>
+                <button className={gizmoSpace === 'local' ? 'on' : ''} onClick={() => setGizmoSpace('local')}>Local</button>
+              </div>
+            </div>
+            <div className="toggle-row"><span className="small"><b>Gizmo visible</b> <span className="muted">(X)</span></span><button className={`switch ${gizmoOn ? 'on' : ''}`} onClick={() => setGizmoOn(v => !v)} /></div>
+            <div className="row" style={{ marginTop: 10 }}>
+              <button className="btn sm" onClick={() => { apiRef.current.resetNode?.(selNode); say(`Reset ${selLabel} transform`); }}>⟲ Reset node</button>
+              <button className="btn sm" onClick={() => { apiRef.current.resetAllNodes?.(); say('All node transforms reset'); }}>Reset all</button>
+            </div>
+            <p className="small muted mono" style={{ marginTop: 12 }}>selected: {selNode} · {selLabel}</p>
+          </div>
+        </div>
+      </div>
+      {/* ── Center: viewport + timeline + actions ── */}
+      <div>
+        <div className="stage-wrap" style={{ position: 'relative', height: 560 }}>
+          <div ref={mountRef} style={{ position: 'absolute', inset: 0 }} />
+          <div className="viewport-hud">
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <span className="chip">🧭 {viewLabel}</span>
+              <span className="chip">◆ {selLabel}</span>
+              <span className="chip muted" style={{ color: '#a79b88' }}>Drag orbit · scroll zoom · pinch · click part to select</span>
+            </div>
+            <span className="chip" style={{ background: 'rgba(191,160,95,.85)', color: '#171207' }}>{touchLabel}</span>
+          </div>
+          <div style={{ position: 'absolute', bottom: 12, left: 12, display: 'flex', gap: 7, flexWrap: 'wrap', zIndex: 4 }}>
             {[['Front', 0, 1.2], ['¾ View', 0.65, 1.12], ['Side', Math.PI / 2, 1.2], ['Back', Math.PI, 1.2], ['Top', 0.4, 0.35], ['Hero Low', 0.5, 1.45]].map(([l, th, ph]) => <button key={l} className="btn sm" onClick={() => apiRef.current.setView?.(th, ph, l)}>{l}</button>)}
           </div>
+        </div>
+        <div className="tl-editor">
+          <div className="row" style={{ justifyContent: 'space-between' }}>
+            <span className="small" style={{ letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--gold)', fontWeight: 700 }}>🎬 Animation Timeline</span>
+            <span className="mono small muted">{tlTime.toFixed(2)}s / {TL_DUR.toFixed(2)}s · {keys.length} keyframe{keys.length === 1 ? '' : 's'}</span>
+          </div>
+          <div className="row" style={{ marginTop: 9 }}>
+            <button className="btn sm primary" onClick={() => setPlaying(v => !v)}>{playing ? '⏸ Pause' : '▶ Play'}</button>
+            <button className="btn sm" onClick={() => setTlTime(0)}>⏮ Start</button>
+            <button className="btn sm" onClick={() => { apiRef.current.addKeyframe?.(tlTime); say(`◆ Keyframe set at ${tlTime.toFixed(2)}s — rig + root transform captured`); }}>◆ Set Keyframe</button>
+            <button className="btn sm danger" onClick={() => setKeys([])}>Clear keys</button>
+          </div>
+          <div className="tl-bar" onClick={e => { const r = e.currentTarget.getBoundingClientRect(); setTlTime(Math.min(TL_DUR, Math.max(0, (e.clientX - r.left) / r.width * TL_DUR))); }}>
+            <div className="tl-fill" style={{ width: `${tlTime / TL_DUR * 100}%` }} />
+            {keys.map((k, i) => <span key={i} className="kf" style={{ left: `${k.t / TL_DUR * 100}%` }} title={`${k.t.toFixed(2)}s`} onClick={ev => { ev.stopPropagation(); setTlTime(k.t); }} />)}
+          </div>
+          <div className="tl-ruler"><span>0s</span><span>2s</span><span>4s</span><span>6s</span><span>8s</span></div>
+          <input type="range" min="0" max={TL_DUR} step="0.01" value={tlTime} onChange={e => setTlTime(+e.target.value)} style={{ width: '100%', marginTop: 4 }} />
+          <p className="small muted" style={{ margin: '2px 0 0' }}>Pose the rig (right panel) and/or move the root with the gizmo, scrub the playhead, then ◆ at key moments — playback interpolates rig + root motion.</p>
         </div>
         <div className="row" style={{ marginTop: 12, justifyContent: 'center' }}>
           <button className="btn" onClick={() => setCfg(c => random3D(c))}>🎲 Randomise 3D</button>
@@ -612,50 +818,94 @@ export default function Character3DStudio({ say, onSendToStage }) {
             <div className="seg">{cast.map(c => <button key={c.id} onClick={() => setCfg({ ...CHAR3D_DEFAULT, ...c })}>{c.species === 'robot' ? '🤖' : c.species === 'fox' ? '🦊' : '🧍'} {c.name}</button>)}</div>}
         </div>
       </div>
-      <div className="card">
-        <div className="field"><label>Character name</label><input className="input" value={cfg.name} onChange={e => set({ name: e.target.value })} /></div>
-        <Seg label="Species / body" val={cfg.species} opts={['human', 'chibi', 'robot', 'creature', 'alien', 'fox']} on={v => set({ species: v })} />
-        <Seg label="Pose (animated in 3D)" val={cfg.pose} opts={POSES} on={v => set({ pose: v })} />
-        <Seg label="Hair style" val={cfg.hairStyle} opts={['spiky', 'bob', 'bun', 'mohawk', 'twin', 'long', 'caphair', 'bald']} on={v => set({ hairStyle: v })} />
-        <div className="field"><label>👗 Elite wardrobe sets (one-click outfits)</label><div className="seg elite-sets">{WARDROBE_SETS.map(w => <button key={w.name} onClick={() => set(w.patch)}>{w.name}</button>)}</div></div>
-        <Seg label="Outfit" val={cfg.outfit} opts={['hoodie', 'suit', 'jersey', 'dress', 'armor', 'spacesuit']} on={v => set({ outfit: v })} />
-        <Seg label="Sleeves" val={cfg.sleeveStyle || 'long'} opts={['long', 'short', 'none']} on={v => set({ sleeveStyle: v })} />
-        <Seg label="Collar" val={cfg.collar || 'crew'} opts={['crew', 'turtleneck', 'none']} on={v => set({ collar: v })} />
-        <Seg label="Fabric pattern" val={cfg.pattern || 'solid'} opts={['solid', 'stripes', 'checker', 'camo', 'stars']} on={v => set({ pattern: v })} />
-        <Seg label="Shoes" val={cfg.shoeStyle || 'sneakers'} opts={['sneakers', 'boots', 'heels']} on={v => set({ shoeStyle: v })} />
-        <Seg label="Accessory" val={cfg.accessory} opts={['none', 'headphones', 'glasses', 'sunglasses', 'cap', 'crown', 'bow', 'antenna']} on={v => set({ accessory: v })} />
-        <Seg label="Prop in hand" val={cfg.prop} opts={['none', 'mic', 'gamepad', 'camera', 'skateboard', 'star', 'sword']} on={v => set({ prop: v })} />
-        <Seg label="Material finish" val={cfg.finish} opts={['matte', 'glossy', 'metallic', 'neon', 'clay']} on={v => set({ finish: v })} />
-        <Seg label="Lighting rig" val={cfg.light} opts={['studio', 'neon', 'sunset', 'noir']} on={v => set({ light: v })} />
-        <Slider label="Height" k="height" mn={0.7} mx={1.3} />
-        <Slider label="Head size" k="headScale" mn={0.7} mx={1.5} />
-        <Slider label="Shoulders" k="shoulder" mn={0.7} mx={1.4} />
-        <Slider label="Limb thickness" k="limb" mn={0.6} mx={1.5} />
-        <div className="field"><label>Skin / shell</label><div className="swatches">{SWATCHES.skin.map(c => <button key={c} className={`sw ${cfg.skin === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ skin: c })} />)}<input type="color" className="sw" value={cfg.skin} onChange={e => set({ skin: e.target.value })} /></div></div>
-        <div className="field"><label>Hair colour</label><div className="swatches">{SWATCHES.hair.map(c => <button key={c} className={`sw ${cfg.hairColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ hairColor: c })} />)}<input type="color" className="sw" value={cfg.hairColor} onChange={e => set({ hairColor: e.target.value })} /></div></div>
-        <div className="field"><label>Outfit colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${cfg.outfitColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ outfitColor: c })} />)}<input type="color" className="sw" value={cfg.outfitColor} onChange={e => set({ outfitColor: e.target.value })} /></div></div>
-        <div className="field"><label>Shoe colour</label><div className="swatches">{SWATCHES.hair.map(c => <button key={c} className={`sw ${cfg.shoeColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ shoeColor: c })} />)}<input type="color" className="sw" value={cfg.shoeColor} onChange={e => set({ shoeColor: e.target.value })} /></div></div>
-        <Seg label="Render quality" val={cfg.quality} opts={['draft', 'balanced', 'ultra']} on={v => set({ quality: v })} />
-        <Seg label="Physics preset" val={cfg.physics} opts={['natural', 'cartoon', 'firm', 'jelly']} on={v => { const pr = { natural: [1, 1], cartoon: [1.4, 1.3], firm: [0.35, 0.5], jelly: [1.9, 1.6] }[v] || [1, 1]; set({ physics: v, jiggle: pr[0], bounce: pr[1] }); }} />
-        <Slider label="Jiggle physics" k="jiggle" mn={0} mx={2.2} />
-        <Slider label="Bounce physics" k="bounce" mn={0} mx={2.2} />
-        <Seg label="Skin texture" val={cfg.skinTex} opts={['natural', 'freckles', 'scales', 'stripes', 'panels', 'glitter']} on={v => set({ skinTex: v })} />
-        <Slider label="Skin detail" k="skinDetail" mn={0} mx={1} />
-        <Slider label="Blush amount" k="cheek" mn={0} mx={2.2} />
-        <Seg label="Bottoms (clothes)" val={cfg.bottomStyle} opts={['pants', 'shorts', 'skirt', 'none']} on={v => set({ bottomStyle: v })} />
-        {[['Layered jacket', 'jacket'], ['Hood up', 'hood'], ['Belt', 'belt'], ['Flowing cape', 'cape'], ['Elite gloves', 'gloves'], ['Realistic env reflections', 'envMap'], ['✂ Tear mode (tap clothes to rip)', 'tearMode']].map(([l, k]) =>
-          <div className="toggle-row" key={k}><span className="small"><b>{l}</b></span><button className={`switch ${cfg[k] ? 'on' : ''}`} onClick={() => set({ [k]: !cfg[k] })} /></div>)}
-        <Slider label="Cloth wind" k="clothWind" mn={0} mx={2.2} u="" />
-        <div className="field"><label>Bottoms colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${cfg.bottomColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ bottomColor: c })} />)}<input type="color" className="sw" value={cfg.bottomColor} onChange={e => set({ bottomColor: e.target.value })} /></div></div>
-        <div className="field"><label>Jacket colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${cfg.jacketColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ jacketColor: c })} />)}<input type="color" className="sw" value={cfg.jacketColor} onChange={e => set({ jacketColor: e.target.value })} /></div></div>
-        <div className="field"><label>Cape colour</label><div className="swatches">{['#dc2626', '#7c3aed', '#2563eb', '#111827', '#ec4899', '#f59e0b'].map(c => <button key={c} className={`sw ${cfg.capeColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ capeColor: c })} />)}<input type="color" className="sw" value={cfg.capeColor} onChange={e => set({ capeColor: e.target.value })} /></div></div>
-        <div className="field"><label>💎 Mix & match accessories (tap to toggle layers)</label><div className="seg elite-sets">{[['🎧', 'headphones'], ['👓', 'glasses'], ['🕶', 'sunglasses'], ['🧢', 'cap'], ['👑', 'crown'], ['🎀', 'bow'], ['📡', 'antenna'], ['💠 Earrings', 'earrings'], ['📿 Necklace', 'necklace'], ['⌚ Watch', 'watch'], ['🧣 Scarf', 'scarf'], ['👜 Bag', 'bag']].map(([e, k]) => { const on = (cfg.acc || []).includes(k); return <button key={k} className={on ? 'on' : ''} onClick={() => set({ acc: on ? (cfg.acc || []).filter(a => a !== k) : [...(cfg.acc || []), k] })}>{e} {k}</button>; })}</div></div>
-        <Seg label="Jewellery metal" val={cfg.metal || 'gold'} opts={['gold', 'silver', 'rose']} on={v => set({ metal: v })} />
-        <div className="field"><label>Scarf colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${cfg.scarfColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ scarfColor: c })} />)}<input type="color" className="sw" value={cfg.scarfColor} onChange={e => set({ scarfColor: e.target.value })} /></div></div>
-        <div className="field"><label>Bag colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${cfg.bagColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ bagColor: c })} />)}<input type="color" className="sw" value={cfg.bagColor} onChange={e => set({ bagColor: e.target.value })} /></div></div>
-        <div className="field"><label>Backdrop</label><div className="swatches">{['#171736', '#0b1026', '#2b1030', '#052e16', '#3b1d0a', '#101a3a', '#450a0a', '#f8fafc'].map(c => <button key={c} className={`sw ${cfg.backdrop === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ backdrop: c })} />)}<input type="color" className="sw" value={cfg.backdrop} onChange={e => set({ backdrop: e.target.value })} /></div></div>
-        {[['Turntable auto-rotate', turntable, setTurntable], ['Wireframe X-ray', wireframe, setWireframe], ['Studio floor', showGround, setShowGround]].map(([l, v, fn]) =>
-          <div className="toggle-row" key={l}><span className="small"><b>{l}</b></span><button className={`switch ${v ? 'on' : ''}`} onClick={() => fn(!v)} /></div>)}
+      {/* ── Right: inspector ── */}
+      <div className="ed-panel">
+        <div className="ed-sec">
+          <p className="ed-panel-head">Character</p>
+          <div className="field"><label>Character name</label><input className="input" value={cfg.name} onChange={e => set({ name: e.target.value })} /></div>
+          <Seg label="Species / body" val={cfg.species} opts={['human', 'chibi', 'robot', 'creature', 'alien', 'fox']} on={v => set({ species: v })} />
+          <Seg label="Pose (animated in 3D)" val={cfg.pose} opts={POSES} on={v => set({ pose: v })} />
+          <Seg label="Hair style" val={cfg.hairStyle} opts={['spiky', 'bob', 'bun', 'mohawk', 'twin', 'long', 'caphair', 'bald']} on={v => set({ hairStyle: v })} />
+          <Seg label="Prop in hand" val={cfg.prop} opts={['none', 'mic', 'gamepad', 'camera', 'skateboard', 'star', 'sword']} on={v => set({ prop: v })} />
+          <Seg label="Material finish (base)" val={cfg.finish} opts={['matte', 'glossy', 'metallic', 'neon', 'clay']} on={v => set({ finish: v })} />
+          <Slider label="Height" k="height" mn={0.7} mx={1.3} />
+          <Slider label="Head size" k="headScale" mn={0.7} mx={1.5} />
+          <Slider label="Shoulders" k="shoulder" mn={0.7} mx={1.4} />
+          <Slider label="Limb thickness" k="limb" mn={0.6} mx={1.5} />
+          <Slider label="Sculpt · Belly" k="belly" mn={0.65} mx={1.6} />
+          <Slider label="Sculpt · Chest" k="chest" mn={0.7} mx={1.45} />
+          <div className="field"><label>Skin / shell</label><div className="swatches">{SWATCHES.skin.map(c => <button key={c} className={`sw ${cfg.skin === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ skin: c })} />)}<input type="color" className="sw" value={cfg.skin} onChange={e => set({ skin: e.target.value })} /></div></div>
+          <div className="field"><label>Hair colour</label><div className="swatches">{SWATCHES.hair.map(c => <button key={c} className={`sw ${cfg.hairColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ hairColor: c })} />)}<input type="color" className="sw" value={cfg.hairColor} onChange={e => set({ hairColor: e.target.value })} /></div></div>
+        </div>
+        <div className="ed-sec">
+          <p className="ed-panel-head">Wardrobe & Clothes</p>
+          <div className="field"><label>👗 Elite wardrobe sets (one-click outfits)</label><div className="seg elite-sets">{WARDROBE_SETS.map(w => <button key={w.name} onClick={() => set(w.patch)}>{w.name}</button>)}</div></div>
+          <Seg label="Outfit" val={cfg.outfit} opts={['hoodie', 'suit', 'jersey', 'dress', 'armor', 'spacesuit']} on={v => set({ outfit: v })} />
+          <Seg label="Sleeves" val={cfg.sleeveStyle || 'long'} opts={['long', 'short', 'none']} on={v => set({ sleeveStyle: v })} />
+          <Seg label="Collar" val={cfg.collar || 'crew'} opts={['crew', 'turtleneck', 'none']} on={v => set({ collar: v })} />
+          <Seg label="Fabric pattern" val={cfg.pattern || 'solid'} opts={['solid', 'stripes', 'checker', 'camo', 'stars']} on={v => set({ pattern: v })} />
+          <Seg label="Shoes" val={cfg.shoeStyle || 'sneakers'} opts={['sneakers', 'boots', 'heels']} on={v => set({ shoeStyle: v })} />
+          <Seg label="Bottoms (clothes)" val={cfg.bottomStyle} opts={['pants', 'shorts', 'skirt', 'none']} on={v => set({ bottomStyle: v })} />
+          {[['Layered jacket', 'jacket'], ['Hood up', 'hood'], ['Belt', 'belt'], ['Flowing cape', 'cape'], ['Elite gloves', 'gloves'], ['Realistic env reflections', 'envMap'], ['✂ Tear mode (tap clothes to rip)', 'tearMode']].map(([l, k]) =>
+            <div className="toggle-row" key={k}><span className="small"><b>{l}</b></span><button className={`switch ${cfg[k] ? 'on' : ''}`} onClick={() => set({ [k]: !cfg[k] })} /></div>)}
+          <Slider label="Cloth wind" k="clothWind" mn={0} mx={2.2} u="" />
+          <div className="field"><label>Outfit colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${cfg.outfitColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ outfitColor: c })} />)}<input type="color" className="sw" value={cfg.outfitColor} onChange={e => set({ outfitColor: e.target.value })} /></div></div>
+          <div className="field"><label>Shoe colour</label><div className="swatches">{SWATCHES.hair.map(c => <button key={c} className={`sw ${cfg.shoeColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ shoeColor: c })} />)}<input type="color" className="sw" value={cfg.shoeColor} onChange={e => set({ shoeColor: e.target.value })} /></div></div>
+          <div className="field"><label>Bottoms colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${cfg.bottomColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ bottomColor: c })} />)}<input type="color" className="sw" value={cfg.bottomColor} onChange={e => set({ bottomColor: e.target.value })} /></div></div>
+          <div className="field"><label>Jacket colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${cfg.jacketColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ jacketColor: c })} />)}<input type="color" className="sw" value={cfg.jacketColor} onChange={e => set({ jacketColor: e.target.value })} /></div></div>
+          <div className="field"><label>Cape colour</label><div className="swatches">{['#dc2626', '#7c3aed', '#2563eb', '#111827', '#ec4899', '#f59e0b'].map(c => <button key={c} className={`sw ${cfg.capeColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ capeColor: c })} />)}<input type="color" className="sw" value={cfg.capeColor} onChange={e => set({ capeColor: e.target.value })} /></div></div>
+        </div>
+        <div className="ed-sec">
+          <p className="ed-panel-head">Accessories & Jewellery</p>
+          <Seg label="Accessory (base slot)" val={cfg.accessory} opts={['none', 'headphones', 'glasses', 'sunglasses', 'cap', 'crown', 'bow', 'antenna']} on={v => set({ accessory: v })} />
+          <div className="field"><label>💎 Mix & match accessories (tap to toggle layers)</label><div className="seg elite-sets">{[['🎧', 'headphones'], ['👓', 'glasses'], ['🕶', 'sunglasses'], ['🧢', 'cap'], ['👑', 'crown'], ['🎀', 'bow'], ['📡', 'antenna'], ['💠 Earrings', 'earrings'], ['📿 Necklace', 'necklace'], ['⌚ Watch', 'watch'], ['🧣 Scarf', 'scarf'], ['👜 Bag', 'bag']].map(([e, k]) => { const on = (cfg.acc || []).includes(k); return <button key={k} className={on ? 'on' : ''} onClick={() => set({ acc: on ? (cfg.acc || []).filter(a => a !== k) : [...(cfg.acc || []), k] })}>{e} {k}</button>; })}</div></div>
+          <Seg label="Jewellery metal" val={cfg.metal || 'gold'} opts={['gold', 'silver', 'rose']} on={v => set({ metal: v })} />
+          <div className="field"><label>Scarf colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${cfg.scarfColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ scarfColor: c })} />)}<input type="color" className="sw" value={cfg.scarfColor} onChange={e => set({ scarfColor: e.target.value })} /></div></div>
+          <div className="field"><label>Bag colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${cfg.bagColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ bagColor: c })} />)}<input type="color" className="sw" value={cfg.bagColor} onChange={e => set({ bagColor: e.target.value })} /></div></div>
+        </div>
+        <div className="ed-sec">
+          <p className="ed-panel-head">Rig & Pose Offsets</p>
+          <RigSlider label="Head tilt" k="headTilt" mn={-0.7} mx={0.7} />
+          <RigSlider label="Head turn" k="headTurn" mn={-1.1} mx={1.1} />
+          <RigSlider label="Arm · Left raise" k="armL" mn={-1.6} mx={1.6} />
+          <RigSlider label="Arm · Right raise" k="armR" mn={-1.6} mx={1.6} />
+          <RigSlider label="Spine bend" k="spineBend" mn={-0.7} mx={0.7} />
+          <RigSlider label="Leg spread" k="legSpread" mn={0} mx={0.9} />
+          <RigSlider label="Crouch" k="crouch" mn={0} mx={0.9} />
+          <button className="btn sm" onClick={() => set({ rig: { headTilt: 0, headTurn: 0, armL: 0, armR: 0, legSpread: 0, spineBend: 0, crouch: 0 } })}>⟲ Reset rig</button>
+          <span className="small muted"> Keyframe these on the timeline ▶</span>
+        </div>
+        <div className="ed-sec">
+          <p className="ed-panel-head">Material · {selLabel}</p>
+          {selNode === 'root' || selNode === 'lighting' ? <p className="small muted">Select a part (head, torso, arm, garment…) in the outliner or viewport to override its material.</p> : <>
+            <div className="mat-preview" style={{ background: selOv.finish === 'metallic' ? 'linear-gradient(135deg,#d8c690,#6b5316)' : selOv.finish === 'neon' ? (selOv.color || '#bfa05f') : selOv.finish === 'glossy' ? 'linear-gradient(135deg,#5a5040,#241f19)' : selOv.finish === 'clay' ? '#4a3f30' : 'linear-gradient(135deg,#3a332a,#171512)' }} />
+            <Seg label="Finish override" val={selOv.finish || 'matte'} opts={['matte', 'glossy', 'metallic', 'clay', 'neon']} on={v => setMat({ finish: v })} />
+            <div className="field"><label>Colour override</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${selOv.color === c ? 'on' : ''}`} style={{ background: c }} onClick={() => setMat({ color: c })} />)}<input type="color" className="sw" value={selOv.color || '#bfa05f'} onChange={e => setMat({ color: e.target.value })} /></div></div>
+            <InSlider label="Roughness" val={selOv.rough != null ? selOv.rough : 0.85} mn={0} mx={1} on={v => setMat({ rough: v })} />
+            <InSlider label="Metalness" val={selOv.metal != null ? selOv.metal : 0} mn={0} mx={1} on={v => setMat({ metal: v })} />
+            <button className="btn sm danger" onClick={clearMat}>✕ Clear override</button>
+          </>}
+        </div>
+        <div className="ed-sec">
+          <p className="ed-panel-head">Camera & Cinematic</p>
+          <Seg label="Lighting rig" val={cfg.light} opts={['studio', 'neon', 'sunset', 'noir']} on={v => set({ light: v })} />
+          <InSlider label="Lens FOV" val={cfg.camFov || 50} mn={24} mx={90} st={1} fmt={v => Math.round(v) + '°'} on={v => set({ camFov: v })} />
+          <InSlider label="Bloom glow" val={cfg.bloom || 0} mn={0} mx={1.6} on={v => set({ bloom: v })} />
+          <div className="toggle-row"><span className="small"><b>Depth of field</b></span><button className={`switch ${cfg.dof ? 'on' : ''}`} onClick={() => set({ dof: !cfg.dof })} /></div>
+          <div className="field" style={{ marginTop: 10 }}><label>Backdrop</label><div className="swatches">{['#171736', '#0b1026', '#2b1030', '#052e16', '#3b1d0a', '#101a3a', '#450a0a', '#f8fafc', '#0b0a09', '#1a1714'].map(c => <button key={c} className={`sw ${cfg.backdrop === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ backdrop: c })} />)}<input type="color" className="sw" value={cfg.backdrop} onChange={e => set({ backdrop: e.target.value })} /></div></div>
+          {[['Turntable auto-rotate', turntable, setTurntable], ['Wireframe X-ray', wireframe, setWireframe], ['Studio floor', showGround, setShowGround]].map(([l, v, fn]) =>
+            <div className="toggle-row" key={l}><span className="small"><b>{l}</b></span><button className={`switch ${v ? 'on' : ''}`} onClick={() => fn(!v)} /></div>)}
+        </div>
+        <div className="ed-sec">
+          <p className="ed-panel-head">Physics, Skin & Quality</p>
+          <Seg label="Render quality" val={cfg.quality} opts={['draft', 'balanced', 'ultra']} on={v => set({ quality: v })} />
+          <Seg label="Physics preset" val={cfg.physics} opts={['natural', 'cartoon', 'firm', 'jelly']} on={v => { const pr = { natural: [1, 1], cartoon: [1.4, 1.3], firm: [0.35, 0.5], jelly: [1.9, 1.6] }[v] || [1, 1]; set({ physics: v, jiggle: pr[0], bounce: pr[1] }); }} />
+          <Slider label="Jiggle physics" k="jiggle" mn={0} mx={2.2} />
+          <Slider label="Bounce physics" k="bounce" mn={0} mx={2.2} />
+          <Seg label="Skin texture" val={cfg.skinTex} opts={['natural', 'freckles', 'scales', 'stripes', 'panels', 'glitter']} on={v => set({ skinTex: v })} />
+          <Slider label="Skin detail" k="skinDetail" mn={0} mx={1} />
+          <Slider label="Blush amount" k="cheek" mn={0} mx={2.2} />
+        </div>
       </div>
     </div>
   </div>;

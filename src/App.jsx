@@ -326,7 +326,7 @@ export default function App() {
   return (
     <div className="app">
       <aside className="sidebar">
-        <div className="logo"><div className="logo-mark">L</div><div className="logo-text"><b>LIVELY</b><span>Elite Studio</span></div></div>
+        <div className="logo"><div className="logo-mark">L</div><div className="logo-text"><b>LIVELY</b><span>Studio</span></div></div>
         {NAV.map((n, i) => n.sec ? <div key={i} className="side-sec">{n.sec}</div> :
           <button key={n.id} className={`nav-item ${view === n.id ? 'active' : ''}`} onClick={() => setView(n.id)}><span className="ic">{n.icon}</span><span className="lbl">{n.label}</span></button>)}
         <div className="side-card">
