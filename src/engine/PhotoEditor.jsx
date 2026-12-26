@@ -27,6 +27,9 @@ export default function PhotoEditor({ say, onSendToStage }) {
   const [selection, setSelection] = useState(null);
   const [zoom, setZoom] = useState(1);
   const [exportFmt, setExportFmt] = useState('png');
+  const [exportScale, setExportScale] = useState(1);
+  const [tear, setTear] = useState(null);
+  const [tearAxis, setTearAxis] = useState('v');
   const canvasRef = useRef(null), wrapRef = useRef(null);
   const imgCache = useRef(new Map()), paintCanvases = useRef(new Map());
   const dragRef = useRef(null);
@@ -39,14 +42,14 @@ export default function PhotoEditor({ say, onSendToStage }) {
 
   const snapshot = () => {
     try {
-      histRef.current.undo.push(JSON.stringify({ layers, grade, bgColor, crop }));
+      histRef.current.undo.push(JSON.stringify({ layers, grade, bgColor, crop, tear }));
       if (histRef.current.undo.length > 40) histRef.current.undo.shift();
       histRef.current.redo = [];
     } catch {}
   };
-  const restore = (s) => { const d = JSON.parse(s); setLayers(d.layers); setGrade(d.grade); setBgColor(d.bgColor); setCrop(d.crop); force(x => x + 1); };
-  const undo = () => { const u = histRef.current.undo; if (!u.length) return say('Nothing to undo'); histRef.current.redo.push(JSON.stringify({ layers, grade, bgColor, crop })); restore(u.pop()); say('Undo ↩'); };
-  const redo = () => { const r = histRef.current.redo; if (!r.length) return say('Nothing to redo'); histRef.current.undo.push(JSON.stringify({ layers, grade, bgColor, crop })); restore(r.pop()); say('Redo ↪'); };
+  const restore = (s) => { const d = JSON.parse(s); setLayers(d.layers); setGrade(d.grade); setBgColor(d.bgColor); setCrop(d.crop); setTear(d.tear || null); force(x => x + 1); };
+  const undo = () => { const u = histRef.current.undo; if (!u.length) return say('Nothing to undo'); histRef.current.redo.push(JSON.stringify({ layers, grade, bgColor, crop, tear })); restore(u.pop()); say('Undo ↩'); };
+  const redo = () => { const r = histRef.current.redo; if (!r.length) return say('Nothing to redo'); histRef.current.undo.push(JSON.stringify({ layers, grade, bgColor, crop, tear })); restore(r.pop()); say('Redo ↪'); };
 
   const loadImg = (src) => {
     if (imgCache.current.has(src)) return imgCache.current.get(src);
@@ -75,22 +78,37 @@ export default function PhotoEditor({ say, onSendToStage }) {
   }
 
   function renderTo(ctx, W, H) {
-    const c = crop;
-    ctx.save();
-    if (c) { ctx.beginPath(); ctx.rect(c.x, c.y, c.w, c.h); ctx.clip(); }
-    ctx.fillStyle = bgColor; ctx.fillRect(0, 0, DW, DH);
+    const buf = document.createElement('canvas'); buf.width = DW; buf.height = DH;
+    const b = buf.getContext('2d');
+    b.fillStyle = bgColor; b.fillRect(0, 0, DW, DH);
     layers.forEach(l => {
       if (!l.visible || l.opacity <= 0) return;
-      ctx.save();
-      ctx.globalAlpha = l.opacity / 100;
-      ctx.globalCompositeOperation = l.blend === 'normal' ? 'source-over' : l.blend;
-      ctx.translate(l.x + l.w / 2, l.y + l.h / 2); ctx.rotate((l.rot || 0) * Math.PI / 180); ctx.translate(-(l.x + l.w / 2), -(l.y + l.h / 2));
-      if (l.type === 'image') { const im = loadImg(l.src); if (im.complete && im.naturalWidth) ctx.drawImage(im, l.x, l.y, l.w, l.h); else { ctx.fillStyle = '#23234d'; ctx.fillRect(l.x, l.y, l.w, l.h); } }
-      if (l.type === 'paint') { const pc = paintCanvasFor(l); ctx.drawImage(pc, 0, 0); }
-      if (l.type === 'text') { ctx.fillStyle = l.color; ctx.font = `900 ${l.size}px "${l.font}"`; ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4; ctx.fillText(l.text, l.x, l.y + l.size); }
-      if (l.type === 'shape') drawShape(ctx, l);
-      ctx.restore();
+      b.save();
+      b.globalAlpha = l.opacity / 100;
+      b.globalCompositeOperation = l.blend === 'normal' ? 'source-over' : l.blend;
+      b.translate(l.x + l.w / 2, l.y + l.h / 2); b.rotate((l.rot || 0) * Math.PI / 180); b.translate(-(l.x + l.w / 2), -(l.y + l.h / 2));
+      if (l.type === 'image') { const im = loadImg(l.src); if (im.complete && im.naturalWidth) b.drawImage(im, l.x, l.y, l.w, l.h); else { b.fillStyle = '#23234d'; b.fillRect(l.x, l.y, l.w, l.h); } }
+      if (l.type === 'paint') { const pc = paintCanvasFor(l); b.drawImage(pc, 0, 0); }
+      if (l.type === 'text') { b.fillStyle = l.color; b.font = `900 ${l.size}px "${l.font}"`; b.shadowColor = 'rgba(0,0,0,.45)'; b.shadowBlur = 10; b.shadowOffsetY = 4; b.fillText(l.text, l.x, l.y + l.size); }
+      if (l.type === 'shape') drawShape(b, l);
+      b.restore();
     });
+    ctx.save();
+    if (crop) { ctx.beginPath(); ctx.rect(crop.x, crop.y, crop.w, crop.h); ctx.clip(); }
+    if (!tear) { ctx.drawImage(buf, 0, 0); ctx.restore(); return; }
+    ctx.fillStyle = '#ece7da'; ctx.fillRect(0, 0, DW, DH);
+    const jag = t => Math.sin(t * 0.11) * 7 + Math.sin(t * 0.031 + 2) * 9 + Math.sin(t * 0.23) * 3;
+    const gap = tear.gap || 30;
+    if (tear.axis === 'v') {
+      ctx.save(); ctx.beginPath(); ctx.moveTo(0, 0); for (let y = 0; y <= DH; y += 22) ctx.lineTo(tear.pos + jag(y), y); ctx.lineTo(0, DH); ctx.closePath(); ctx.clip(); ctx.drawImage(buf, -gap / 2, gap * 0.05); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.moveTo(DW, 0); for (let y = 0; y <= DH; y += 22) ctx.lineTo(tear.pos + jag(y), y); ctx.lineTo(DW, DH); ctx.closePath(); ctx.clip(); ctx.drawImage(buf, gap / 2, -gap * 0.05); ctx.restore();
+      ctx.beginPath(); for (let y = 0; y <= DH; y += 22) { const x1 = tear.pos - gap / 2 + jag(y); y === 0 ? ctx.moveTo(x1, y) : ctx.lineTo(x1, y); } ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.beginPath(); for (let y = 0; y <= DH; y += 22) { const x2 = tear.pos + gap / 2 + jag(y); y === 0 ? ctx.moveTo(x2, y) : ctx.lineTo(x2, y); } ctx.strokeStyle = 'rgba(120,113,90,.5)'; ctx.stroke();
+    } else {
+      ctx.save(); ctx.beginPath(); ctx.moveTo(0, 0); for (let x = 0; x <= DW; x += 22) ctx.lineTo(x, tear.pos + jag(x)); ctx.lineTo(0, DH); ctx.closePath(); ctx.clip(); ctx.drawImage(buf, gap * 0.05, -gap / 2); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.moveTo(DW, 0); for (let x = DW; x >= 0; x -= 22) ctx.lineTo(x, tear.pos + jag(x)); ctx.lineTo(DW, DH); ctx.closePath(); ctx.clip(); ctx.drawImage(buf, -gap * 0.05, gap / 2); ctx.restore();
+      ctx.beginPath(); for (let x = 0; x <= DW; x += 22) { const y1 = tear.pos - gap / 2 + jag(x); x === 0 ? ctx.moveTo(x, y1) : ctx.lineTo(x, y1); } ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3; ctx.stroke();
+    }
     ctx.restore();
   }
   function drawAll() {
@@ -106,7 +124,7 @@ export default function PhotoEditor({ say, onSendToStage }) {
     if (rect) ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
     ctx.restore();
   }
-  useEffect(() => { drawAll(); }, [layers, grade, bgColor, crop, cropDrag, selection]);
+  useEffect(() => { drawAll(); }, [layers, grade, bgColor, crop, cropDrag, selection, tear]);
 
   const upd = (id, patch) => setLayers(ls => ls.map(l => l.id === id ? { ...l, ...patch } : l));
   const addLayer = (layer, silent) => { snapshot(); setLayers(ls => [...ls, layer]); setSelId(layer.id); if (!silent) say(`Layer added: ${layer.name}`); return layer; };
@@ -132,6 +150,7 @@ export default function PhotoEditor({ say, onSendToStage }) {
       setLayers(ls => [...ls, l]); setSelId(l.id); say('Text layer placed — select it to edit'); setTool('move'); return;
     }
     if (tool === 'shape') { dragRef.current = { mode: 'shape', sx: p.x, sy: p.y, layer: { id: uid(), type: 'shape', name: shapeDraft.shape + ' shape', shape: shapeDraft.shape, fill: shapeDraft.fill, visible: true, opacity: 100, blend: 'normal', x: p.x, y: p.y, w: 4, h: 4, rot: 0 } }; return; }
+    if (tool === 'tear') { snapshot(); dragRef.current = { mode: 'tear' }; setTear(t => ({ pos: tearAxis === 'v' ? Math.round(p.x) : Math.round(p.y), gap: t?.gap ?? 34, axis: tearAxis })); return; }
     if (tool === 'select' || tool === 'crop') { dragRef.current = { mode: tool, sx: p.x, sy: p.y }; snapshot(); return; }
     if (tool === 'brush' || tool === 'eraser') {
       snapshot();
@@ -154,6 +173,7 @@ export default function PhotoEditor({ say, onSendToStage }) {
     const p = toDoc(e);
     if (d.mode === 'move') upd(d.id, { x: Math.round(d.ox + p.x - d.sx), y: Math.round(d.oy + p.y - d.sy) });
     if (d.mode === 'shape') { const l = { ...d.layer, x: Math.min(d.sx, p.x), y: Math.min(d.sy, p.y), w: Math.abs(p.x - d.sx), h: Math.abs(p.y - d.sy) }; d.layer = l; drawAllTempShape(l); }
+    if (d.mode === 'tear') setTear(t => ({ ...(t || { gap: 34, axis: tearAxis }), pos: (t?.axis || tearAxis) === 'v' ? Math.round(p.x) : Math.round(p.y) }));
     if (d.mode === 'select' || d.mode === 'crop') { const r = { x: Math.min(d.sx, p.x), y: Math.min(d.sy, p.y), w: Math.abs(p.x - d.sx), h: Math.abs(p.y - d.sy) }; if (d.mode === 'select') setSelection(r); else setCropDrag(r); }
     if (d.mode === 'brush' || d.mode === 'eraser') {
       const pc = paintCanvasFor(layers.find(l => l.id === d.layerId)).getContext('2d');
@@ -189,16 +209,17 @@ export default function PhotoEditor({ say, onSendToStage }) {
     upd(l.id, { src: paintCanvasFor(l).toDataURL() }); say('Selection cleared');
   };
 
-  const exportCanvas = () => {
+  const exportCanvas = (scale = 1) => {
     const buf = document.createElement('canvas'); buf.width = DW; buf.height = DH;
     renderTo(buf.getContext('2d'), DW, DH);
     const out = document.createElement('canvas');
-    out.width = crop ? crop.w : DW; out.height = crop ? crop.h : DH;
-    const cx = out.getContext('2d'); cx.filter = gradeStr;
-    if (crop) cx.drawImage(buf, crop.x, crop.y, crop.w, crop.h, 0, 0, crop.w, crop.h); else cx.drawImage(buf, 0, 0);
+    const sw = crop ? crop.w : DW, sh = crop ? crop.h : DH;
+    out.width = sw * scale; out.height = sh * scale;
+    const cx = out.getContext('2d'); cx.filter = gradeStr; cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+    if (crop) cx.drawImage(buf, crop.x, crop.y, crop.w, crop.h, 0, 0, sw * scale, sh * scale); else cx.drawImage(buf, 0, 0, sw * scale, sh * scale);
     return out;
   };
-  const doExport = () => { const c = exportCanvas(); c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `lively-ps.${exportFmt}`; a.click(); }, exportFmt === 'jpg' ? 'image/jpeg' : 'image/png', 0.92); say(`Exported ${exportFmt.toUpperCase()} ${c.width}×${c.height}`); };
+  const doExport = () => { const c = exportCanvas(exportScale); const mime = exportFmt === 'jpg' ? 'image/jpeg' : exportFmt === 'webp' ? 'image/webp' : 'image/png'; c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `lively-ps.${exportFmt}`; a.click(); }, mime, 0.92); say(`Exported ${exportFmt.toUpperCase()} ${c.width}×${c.height} (${exportScale}×)`); };
   const sendToStage = () => { const url = exportCanvas().toDataURL('image/png'); onSendToStage?.(url, 'Photoshop composition'); };
 
   const onImageFile = (e, asLayer) => {
@@ -214,7 +235,7 @@ export default function PhotoEditor({ say, onSendToStage }) {
   const TOOLS = [
     ['move', '⤢', 'Move / select layer'], ['brush', '🖌', 'Brush'], ['eraser', '🧽', 'Eraser'],
     ['eyedropper', '💧', 'Eyedropper'], ['text', 'T', 'Text tool'], ['shape', '■', 'Shape tool'],
-    ['select', '⛶', 'Rectangular selection'], ['crop', '✂', 'Crop'], ['zoom', '🔍', 'Zoom in'],
+    ['select', '⛶', 'Rectangular selection'], ['crop', '✂', 'Crop'], ['tear', '💥', 'Tear / rip image'], ['zoom', '🔍', 'Zoom in'],
   ];
   const layerIcon = l => l.type === 'image' ? '🖼' : l.type === 'paint' ? '🖌' : l.type === 'text' ? 'T' : '■';
 
@@ -227,7 +248,8 @@ export default function PhotoEditor({ say, onSendToStage }) {
       <label className="btn">📂 Open<input type="file" accept="application/json" hidden onChange={loadProject} /></label>
       <div className="spacer" />
       <label className="small muted">Canvas <input type="color" value={bgColor} onChange={e => setBgColor(e.target.value)} style={{ verticalAlign: 'middle', width: 36, height: 28, padding: 0, border: 'none', background: 'none' }} /></label>
-      <select className="input" style={{ width: 90 }} value={exportFmt} onChange={e => setExportFmt(e.target.value)}><option value="png">PNG</option><option value="jpg">JPEG</option></select>
+      <select className="input" style={{ width: 95 }} value={exportFmt} onChange={e => setExportFmt(e.target.value)}><option value="png">PNG</option><option value="jpg">JPEG</option><option value="webp">WebP</option></select>
+      <select className="input" style={{ width: 85 }} value={exportScale} onChange={e => setExportScale(+e.target.value)} title="Export resolution"><option value="1">1× · 1200px</option><option value="2">2× Ultra</option><option value="3">3× Max</option></select>
       <button className="btn lime" onClick={doExport}>⬇ Export</button>
       <button className="btn cyan" onClick={sendToStage}>🎬 Send to Live Stage</button>
     </div>
@@ -251,6 +273,11 @@ export default function PhotoEditor({ say, onSendToStage }) {
           <input type="color" value={shapeDraft.fill} onChange={e => setShapeDraft(d => ({ ...d, fill: e.target.value }))} style={{ width: 44, height: 34, padding: 0, border: 'none', background: 'none' }} /><span className="muted small">Drag on canvas to draw the shape.</span></>
         : tool === 'select' ? <><span className="muted small">Drag a rectangle, then:</span><button className="btn sm primary" onClick={fillSelection}>🎨 Fill selection</button><button className="btn sm" onClick={clearSelection}>🧽 Clear selection</button><button className="btn sm" onClick={() => setSelection(null)}>Deselect</button></>
         : tool === 'crop' ? <><span className="muted small">Drag on canvas to crop.</span>{crop && <span className="chip">Crop {crop.w}×{crop.h} @ {crop.x},{crop.y}</span>}<button className="btn sm" onClick={() => { snapshot(); setCrop(null); say('Crop removed'); }}>Reset crop</button></>
+: tool === 'tear' ? <><div className="seg">{[['v', 'Vertical rip'], ['h', 'Horizontal rip']].map(([v, l]) => <button key={v} className={tearAxis === v ? 'on' : ''} onClick={() => setTearAxis(v)}>{l}</button>)}</div>
+          <span className="small muted">Gap</span><input type="range" style={{ width: 110 }} min="4" max="140" value={tear?.gap ?? 34} onChange={e => setTear(t => ({ pos: t?.pos ?? 600, axis: tearAxis, gap: +e.target.value }))} /><b className="small">{tear?.gap ?? 34}px</b>
+          <button className="btn sm primary" onClick={() => { snapshot(); setTear({ pos: tearAxis === 'v' ? 600 : 450, gap: tear?.gap ?? 34, axis: tearAxis }); say('Image torn 💥'); }}>💥 Tear it</button>
+          {tear && <button className="btn sm" onClick={() => { snapshot(); setTear(null); say('Tear removed — image restored'); }}>Un-tear</button>}
+          <span className="muted small">Drag on the canvas to place the rip line.</span></>
         : tool === 'move' ? <span className="muted small">Click a layer object on the canvas to select it, then drag to move. Edit details in the Layers panel →</span>
         : <span className="muted small">{TOOLS.find(t => t[0] === tool)?.[2]} — click / drag on the canvas.</span>}
         <div className="spacer" />

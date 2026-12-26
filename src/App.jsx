@@ -189,7 +189,9 @@ export default function App() {
   };
 
   const snapshotPNG = async () => {
-    const W = 1280, H = project.ratio === '9:16' ? 2276 : project.ratio === '1:1' ? 1280 : 720;
+    const _baseH = { '720': 720, '1080': 1080, 'ultra': 1440 }[project.exportQuality || '720'] || 720;
+    const W = project.ratio === '9:16' ? Math.round(_baseH * 9 / 16) : project.ratio === '1:1' ? _baseH : Math.round(_baseH * 16 / 9);
+    const H = _baseH;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     await drawScene(c.getContext('2d'), W, H);
     c.toBlob(b => downloadBlob(b, `${project.name.replace(/\W+/g, '-')}frame.png`), 'image/png');
@@ -198,7 +200,9 @@ export default function App() {
 
   const recordVideo = async () => {
     if (recording) return;
-    const W = 1280, H = project.ratio === '9:16' ? 2276 : project.ratio === '1:1' ? 1280 : 720;
+    const _baseH = { '720': 720, '1080': 1080, 'ultra': 1440 }[project.exportQuality || '720'] || 720;
+    const W = project.ratio === '9:16' ? Math.round(_baseH * 9 / 16) : project.ratio === '1:1' ? _baseH : Math.round(_baseH * 16 / 9);
+    const H = _baseH;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const ctx = c.getContext('2d');
     const stream = c.captureStream(30);
@@ -416,6 +420,7 @@ export default function App() {
                 <div className="field"><label>Backdrop gradient</label><div className="seg">{BG_KEYS.filter(b => b !== 'none').map(b => <button key={b} className={project.sceneBg === b ? 'on' : ''} onClick={() => updateProject({ sceneBg: b })}>{b}</button>)}</div></div>
                 <div className="field"><label>Character side</label><div className="seg"><button className={project.charSide === 'left' ? 'on' : ''} onClick={() => updateProject({ charSide: 'left' })}>Left</button><button className={project.charSide === 'right' ? 'on' : ''} onClick={() => updateProject({ charSide: 'right' })}>Right</button></div></div>
                 <div className="field"><label>Animation style</label><select className="input" value={project.styleId} onChange={e => updateProject({ styleId: e.target.value })}>{ANIMATION_STYLES.map(s => <option key={s.id} value={s.id}>{s.icon} {s.name}</option>)}</select></div>
+                <div className="field"><label>Export quality</label><div className="seg">{[['720', 'HD 720p'], ['1080', 'Full HD 1080p'], ['ultra', 'Ultra 1440p']].map(([v, l]) => <button key={v} className={(project.exportQuality || '720') === v ? 'on' : ''} onClick={() => updateProject({ exportQuality: v })}>{l}</button>)}</div></div>
               </div>
 
               <div className="card">
@@ -662,21 +667,22 @@ function Swatches({ label, colors, value, onPick }) {
 function CharView({ charCfg, setCharCfg, characters, downloadCharSVG, downloadCharPNG, saveCharacter, sendCharToStage, charWrapRef, say, setCharacters }) {
   const set = (patch) => setCharCfg(c => ({ ...c, ...patch }));
   const [touchFx, setTouchFx] = useState(null);
+  const [jiggleOn, setJiggleOn] = useState(true);
   const touchTimer = useRef(null);
   const poke2D = () => {
-    const kinds = [{ exp: 'love', pose: 'jump' }, { exp: 'grin', pose: 'dance' }, { exp: 'surprised', pose: 'jump' }];
+    const kinds = [{ exp: 'love', pose: 'jump' }, { exp: 'grin', pose: 'dance' }, { exp: 'surprised', pose: 'jump' }, { exp: 'surprised', pose: 'spin', tear: true }];
     const k = kinds[Math.floor(Math.random() * kinds.length)];
     setTouchFx({ ...k, id: Date.now() });
     clearTimeout(touchTimer.current);
     touchTimer.current = setTimeout(() => setTouchFx(null), 1150);
   };
-  const shownCfg = touchFx ? { ...charCfg, expression: touchFx.exp, pose: touchFx.pose } : charCfg;
+  const shownCfg = touchFx ? { ...charCfg, expression: touchFx.exp, pose: touchFx.pose, ...(touchFx.tear ? { cape: false, jacket: false } : {}) } : charCfg;
   return <div>
     <div className="preset-row">{CHAR_PRESETS.map((p, i) => <button key={i} className="preset" onClick={() => setCharCfg({ ...p })}><CharacterSVG cfg={p} animated={false} uid={'pre' + i} /><div className="small" style={{ marginTop: 4 }}><b>{p.name}</b> · {p.species}</div></button>)}</div>
     <div className="grid" style={{ gridTemplateColumns: 'minmax(0,1fr) 380px' }} id="char-grid">
       <style>{`@media(max-width:1000px){#char-grid{grid-template-columns:1fr!important}}`}</style>
       <div>
-        <div className="char-stage" ref={charWrapRef} style={{ position: 'relative', overflow: 'hidden', cursor: 'pointer' }} onClick={poke2D} title="Tap the character!">
+        <div className={`char-stage ${jiggleOn ? 'jiggle-on' : ''}`} ref={charWrapRef} style={{ position: 'relative', overflow: 'hidden', cursor: 'pointer' }} onClick={poke2D} title="Tap the character!">
           <CharacterSVG cfg={shownCfg} uid="main" />
           {touchFx && [0, 1, 2, 3, 4, 5].map(i => <span key={i} className="heart-pop" style={{ left: `${28 + i * 9}%`, bottom: '38%', animationDelay: `${i * 0.07}s` }}>{i % 2 ? '💖' : '✨'}</span>)}
           <span className="chip touch-chip">👆 Tap {charCfg.name} — watch the reaction!</span>
@@ -713,6 +719,7 @@ function CharView({ charCfg, setCharCfg, characters, downloadCharSVG, downloadCh
         <div className="field"><label>Bottoms colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${charCfg.bottomColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ bottomColor: c })} />)}<input type="color" className="sw" value={charCfg.bottomColor || '#334155'} onChange={e => set({ bottomColor: e.target.value })} /></div></div>
         {[['Layered jacket', 'jacket'], ['Flowing cape', 'cape']].map(([l, k]) => <div className="toggle-row" key={k}><span className="small"><b>{l}</b></span><button className={`switch ${charCfg[k] ? 'on' : ''}`} onClick={() => set({ [k]: !charCfg[k] })} /></div>)}
         <div className="field"><label>Jacket / cape colours</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${charCfg.jacketColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ jacketColor: c, capeColor: c })} />)}</div></div>
+        <div className="toggle-row"><span className="small"><b>🎀 Jiggle & bounce physics (2D)</b></span><button className={`switch ${jiggleOn ? 'on' : ''}`} onClick={() => setJiggleOn(v => !v)} /></div>
         <div className="range-row"><span>Cloth wind</span><input type="range" min="0.2" max="2.4" step="0.1" value={charCfg.clothWind || 1} onChange={e => set({ clothWind: +e.target.value })} /><b>{(charCfg.clothWind || 1).toFixed(1)}</b></div>
         <div className="field"><label>Eye style</label><div className="seg">{['sparkle','dot','happyArc','stars'].map(p => <button key={p} className={charCfg.eyeStyle === p ? 'on' : ''} onClick={() => set({ eyeStyle: p })}>{p}</button>)}</div></div>
       </div>
