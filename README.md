@@ -40,6 +40,13 @@ and an **admin console** — production-ready on Vercel + Supabase.
 - **Touch interaction:** in 3D, tap directly on the character parts (raycast hit-testing) — head = 💖 poke with squash + blush flare, arms = 👋 wave, legs = ⭐ hop, torso = 😆 tickle wiggle, prop = ✨ 360° spin — with particle bursts and floating emoji sprites. Hovering a body part highlights it in the touch readout. Buttons trigger the same reactions on demand. The 2D stage reacts to clicks with expression/pose swaps + rising hearts.
 - **Interaction animation:** changing outfit/skin/finish triggers a squash-and-twirl “pop” on the 3D character; reactions layer over the base pose animation.
 
+
+## 🆕 v4.0 — Ultra Realism, Tear Feature & Jiggle/Bounce Physics
+- **Ultra-realistic rendering (3D):** PBR environment reflections (RoomEnvironment + PMREM), ACES tone mapping, soft 2048px shadows (Ultra), anisotropic skin textures (1024px on Ultra), skin-sheen roughness. **Render quality** selector: Draft / Balanced / Ultra (pixel ratio + shadow resolution).
+- **High-quality formats everywhere:** 3D snapshot renders at up to 2.5× resolution, turnaround tiles up to 900px, **WebP** snapshot export, plus PNG, **GLB** and **OBJ** model export. Photoshop exports PNG/JPEG/**WebP** at 1×/2×/3× with high-quality smoothing. Live Studio recording now supports **720p / 1080p / 1440p Ultra**.
+- **✂ Tear feature:** in 3D, enable **Tear mode** and tap clothing — cape/jacket/skirt/belt detaches, tumbles to the floor with cloth shards and a burst (change colour/outfit to restore). In Photoshop Pro, the 💥 **Tear tool** drags a jagged rip line (vertical/horizontal, adjustable gap) that splits the composition over paper backing; export captures the rip. The 2D character randomly tears its cape/jacket on tap reactions.
+- **Jiggle & bounce physics:** real spring simulation (semi-implicit Euler) driving torso squash, chest jiggle, head-lag, cheek bounce, cape/skirt secondary motion and arm pendulum — with **Natural / Cartoon / Firm / Jelly** presets plus Jiggle & Bounce amount sliders. Touch reactions inject physical impulses into the springs. 2D characters get a squash-and-stretch jiggle animation toggle.
+
 ## 🚀 Run locally
 ```bash
 npm install
