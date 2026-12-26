@@ -77,3 +77,21 @@ supabase/schema.sql          — database schema (projects, characters, profiles
 ## 🔐 Admin demo
 Settings → Admin → passcode `LIVELY-ADMIN`. Change before real launch; production admin should
 be a Supabase `lively_profiles.role = 'admin'` row enforced by RLS.
+
+## v5.0 — Clothes & Accessories Customisation + Elite System Outlook
+
+**👗 Deep clothes customisation (2D + 3D studios)**
+- **One-click Elite Wardrobe Sets** — 👑 Royal Elite, 👜 Street Luxe, 💎 Gala Elite, 🏆 Sport Elite, 🥷 Ninja Luxe (apply outfit, bottoms, shoes, cape/jacket, jewellery, metal, colours & pattern instantly).
+- **Sleeve styles** — long (with cuff), short, or none (bare arms) — segmented sleeves in 3D, alpha sleeves in 2D.
+- **Collars** — crew ring or turtleneck roll-neck.
+- **Fabric patterns** — solid, stripes, checker, camo and stars, procedurally generated as canvas textures in 3D (with bump) and SVG overlays in 2D.
+- **Shoe styles** — sneakers, boots (shafted) and heels (with heel cones/spikes).
+- **Elite gloves** toggle; full randomiser now rolls sleeves/collar/shoes/pattern/gloves/accessory layers.
+
+**💎 Mix & match accessories & jewellery**
+- Toggle any combination of layers simultaneously (legacy single slot still works): 🎧 headphones, 👓 glasses, 🕶 sunglasses, 🧢 cap, 👑 crown, 🎀 bow, 📡 antenna, 💠 earrings, 📿 necklace with glowing gem, ⌚ watch, 🧣 scarf (cloth-wind sway) and 👜 crossbody bag.
+- **Jewellery metals** — gold, silver or rose-gold PBR metal for crown/earrings/necklace/watch.
+- Dedicated **scarf & bag colour** swatches; accessories persist in saved casts/projects and export with the model.
+
+**✦ Elite system outlook design**
+- Whole application re-skinned in a **gold-obsidian** luxury theme: gold-gradient logo, nav, primary buttons, segmented controls, switches, cards, stage frame and scrollbars over deep obsidian panels; gold focus rings and gradient headings.

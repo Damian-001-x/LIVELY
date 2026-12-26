@@ -5,7 +5,9 @@ export const CHAR_DEFAULT = {
   eyeStyle: 'sparkle', eyeColor: '#1e293b', expression: 'happy', outfit: 'hoodie', outfitColor: '#7c3aed',
   accessory: 'headphones', prop: 'mic', pose: 'wave', bg: 'sunset', headScale: 1, earSize: 1,
   cheekColor: '#fb7185', shoeColor: '#facc15', transparentBg: false, outline: '#0f172a',
-  skinTex: 'natural', bottomStyle: 'pants', bottomColor: '#334155', jacket: false, jacketColor: '#111827', cape: false, capeColor: '#dc2626', clothWind: 1
+  skinTex: 'natural', bottomStyle: 'pants', bottomColor: '#334155', jacket: false, jacketColor: '#111827', cape: false, capeColor: '#dc2626', clothWind: 1,
+  sleeveStyle: 'long', collar: 'crew', shoeStyle: 'sneakers', pattern: 'solid', gloves: false,
+  acc: [], metal: 'gold', scarfColor: '#dc2626', bagColor: '#92400e'
 };
 
 export const SWATCHES = {
@@ -91,6 +93,7 @@ export function CharacterSVG({ cfg, animated = true, uid = 'c' }) {
       <defs>
         {bg && <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor={bg[0]}/><stop offset="55%" stopColor={bg[1]}/><stop offset="100%" stopColor={bg[2]}/></linearGradient>}
         <radialGradient id={`${gid}-glow`} cx="50%" cy="38%"><stop offset="0%" stopColor="#fff" stopOpacity=".35"/><stop offset="100%" stopColor="#fff" stopOpacity="0"/></radialGradient>
+        <clipPath id={`${gid}-body`}><path d="M140 252 Q200 226 260 252 L254 424 Q200 440 146 424Z"/></clipPath>
       </defs>
       {bg && <g><rect width="400" height="520" rx="28" fill={`url(#${gid})`}/><rect width="400" height="520" rx="28" fill={`url(#${gid}-glow)`}/>
         <circle cx="52" cy="70" r="5" fill="#fff" opacity=".7"/><circle cx="344" cy="110" r="4" fill="#fff" opacity=".6"/><circle cx="70" cy="330" r="3.5" fill="#fff" opacity=".5"/><circle cx="330" cy="390" r="5" fill="#fff" opacity=".45"/><path d="M40 440 Q200 380 360 440" stroke="#fff" strokeWidth="3" fill="none" opacity=".25"/></g>}
@@ -104,6 +107,8 @@ export function CharacterSVG({ cfg, animated = true, uid = 'c' }) {
           {c.bottomStyle === 'shorts' && <g fill={c.bottomColor}><rect x="158" y="404" width="38" height="34" rx="10"/><rect x="204" y="404" width="38" height="34" rx="10"/></g>}
           <ellipse cx="172" cy="480" rx="30" ry="13" fill={c.shoeColor} stroke="rgba(0,0,0,.2)"/>
           <ellipse cx="228" cy="480" rx="30" ry="13" fill={c.shoeColor} stroke="rgba(0,0,0,.2)"/>
+          {c.shoeStyle === 'boots' && <g fill={c.shoeColor}><rect x="150" y="438" width="44" height="42" rx="10"/><rect x="206" y="438" width="44" height="42" rx="10"/></g>}
+          {c.shoeStyle === 'heels' && <g fill={c.shoeColor}><path d="M150 492 h10 l-3 -18 h-6Z"/><path d="M210 492 h10 l-3 -18 h-6Z"/><path d="M152 466 Q172 456 196 466 L198 476 Q174 486 154 476Z" opacity=".85"/><path d="M212 466 Q232 456 256 466 L258 476 Q234 486 214 476Z" opacity=".85"/></g>}
         </g>
         {/* ears / creature features */}
         {isCreature && <g fill={skin}><path d="M126 128 L86 62 L152 96Z"/><path d="M274 128 L314 62 L248 96Z"/><path d="M126 128 L102 92 L140 108Z" fill="#f9a8d4"/><path d="M274 128 L298 92 L260 108Z" fill="#f9a8d4"/></g>}
@@ -123,17 +128,24 @@ export function CharacterSVG({ cfg, animated = true, uid = 'c' }) {
             <circle cx="200" cy="312" r="16" fill="#fff" opacity=".92"/><path d="M200 300l4 9 10 1-8 6 2 10-8-6-8 6 2-10-8-6 10-1Z" fill="#f59e0b"/>
           </g>}
         </g>
+{c.pattern && c.pattern !== 'solid' && <g clipPath={`url(#${gid}-body)`}>
+          {c.pattern === 'stripes' && <g fill="rgba(15,23,42,.22)">{[0,1,2,3,4,5].map(i => <rect key={i} x="136" y={248 + i * 32} width="128" height="15"/>)}</g>}
+          {c.pattern === 'checker' && <g fill="rgba(15,23,42,.18)">{Array.from({ length: 6 }, (_, r) => Array.from({ length: 4 }, (_, x) => (x + r) % 2 ? <rect key={`${r}-${x}`} x={140 + x * 32} y={244 + r * 32} width="32" height="32"/> : null))}</g>}
+          {c.pattern === 'camo' && <g opacity=".55"><ellipse cx="168" cy="290" rx="26" ry="16" fill="#166534"/><ellipse cx="226" cy="322" rx="30" ry="18" fill="#713f12"/><ellipse cx="182" cy="362" rx="24" ry="15" fill="#14532d"/><ellipse cx="234" cy="392" rx="20" ry="13" fill="#1e293b"/><ellipse cx="160" cy="404" rx="18" ry="12" fill="#166534"/></g>}
+          {c.pattern === 'stars' && <g fill="rgba(255,255,255,.65)">{[[162,290],[206,268],[238,306],[176,340],[222,360],[196,398],[246,344],[158,382]].map(([x,y],i)=><path key={i} d={`M${x} ${y-9} l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5Z`}/>)}</g>}
+        </g>}
+        {c.collar === 'turtleneck' && <path d="M176 236 Q200 226 224 236 L222 262 Q200 252 178 262Z" fill={c.outfitColor}/>}
 {c.jacket && <g><path d="M146 254 L196 248 L198 424 L150 420Z" fill={c.jacketColor}/><path d="M254 254 L204 248 L202 424 L250 420Z" fill={c.jacketColor}/><rect x="196" y="300" width="8" height="124" fill="rgba(255,255,255,.25)"/><path d="M158 262 L196 300 L188 340 L152 300Z" fill="rgba(255,255,255,.18)"/></g>}
         {/* arms */}
         <g className={armClass} style={{ transformOrigin: '262px 272px' }}>
           <path d="M256 268 Q302 292 296 340" stroke={skin} strokeWidth="26" fill="none" strokeLinecap="round"/>
-          <path d="M252 262 Q292 278 292 306" stroke={c.outfitColor} strokeWidth="30" fill="none" strokeLinecap="round" opacity={['armor','spacesuit'].includes(c.outfit) ? 1 : .95}/>
-          <circle cx="297" cy="342" r="15" fill={skin}/>
+          <path d="M252 262 Q292 278 292 306" stroke={c.outfitColor} strokeWidth="30" fill="none" strokeLinecap="round" opacity={(c.sleeveStyle || 'long') === 'none' ? 0 : (c.sleeveStyle || 'long') === 'short' ? .45 : ['armor','spacesuit'].includes(c.outfit) ? 1 : .95}/>
+          <circle cx="297" cy="342" r="15" fill={c.gloves ? '#1f2937' : skin}/>
         </g>
         <g className={c.pose === 'dance' ? 'char-arm-left-dance' : ''} style={{ transformOrigin: '138px 272px' }}>
           <path d="M144 268 Q100 296 104 342" stroke={skin} strokeWidth="26" fill="none" strokeLinecap="round"/>
-          <path d="M148 262 Q110 282 110 310" stroke={c.outfitColor} strokeWidth="30" fill="none" strokeLinecap="round"/>
-          <circle cx="103" cy="344" r="15" fill={skin}/>
+          <path d="M148 262 Q110 282 110 310" stroke={c.outfitColor} strokeWidth="30" fill="none" strokeLinecap="round" opacity={(c.sleeveStyle || 'long') === 'none' ? 0 : (c.sleeveStyle || 'long') === 'short' ? .45 : .95}/>
+          <circle cx="103" cy="344" r="15" fill={c.gloves ? '#1f2937' : skin}/>
         </g>
         {/* neck + head */}
         <rect x="182" y="212" width="36" height="42" rx="12" fill={skin} opacity=".92"/>
@@ -159,6 +171,13 @@ export function CharacterSVG({ cfg, animated = true, uid = 'c' }) {
           {c.pose === 'sleep' && <text x="282" y="96" fontSize="34" fontWeight="900" fill="#e0f2fe" fontFamily="Arial">Z z</text>}
           {c.pose === 'hero' && <text x="286" y="104" fontSize="30" fontWeight="900" fill="#facc15">✦</text>}
         </g>
+{(() => { const metal = { gold: '#facc15', silver: '#e2e8f0', rose: '#fda4af' }[c.metal] || '#facc15'; const accList = [...new Set([c.accessory && c.accessory !== 'none' ? null : null, ...(c.acc || [])])]; return <g>
+          {accList.includes('earrings') && <g fill={metal} stroke="rgba(0,0,0,.25)"><circle cx="120" cy="196" r="7"/><circle cx="120" cy="210" r="5"/><circle cx="280" cy="196" r="7"/><circle cx="280" cy="210" r="5"/></g>}
+          {accList.includes('necklace') && <g><path d="M172 256 Q200 306 228 256" stroke={metal} strokeWidth="6" fill="none" strokeLinecap="round"/><path d="M200 296 l8 12 -8 12 -8 -12Z" fill="#22d3ee" stroke={metal} strokeWidth="2"/></g>}
+          {accList.includes('watch') && <g><circle cx="108" cy="314" r="13" fill={metal} stroke="rgba(0,0,0,.3)"/><circle cx="108" cy="314" r="8" fill="#0f172a"/><path d="M108 314 v-5 M108 314 h4" stroke="#22d3ee" strokeWidth="2" strokeLinecap="round"/></g>}
+          {accList.includes('scarf') && <g><path d="M168 240 Q200 258 232 240 L230 264 Q200 278 170 264Z" fill={c.scarfColor || '#dc2626'}/><path d="M218 262 Q240 300 232 338 Q216 330 208 296Z" fill={c.scarfColor || '#dc2626'} className="cloth-sway" style={{ animationDuration: `${2.4 / Math.max(0.2, c.clothWind || 1)}s`, transformOrigin: '220px 262px' }}/></g>}
+          {accList.includes('bag') && <g><path d="M186 258 Q250 330 252 396" stroke={c.bagColor || '#92400e'} strokeWidth="8" fill="none"/><rect x="222" y="392" width="56" height="46" rx="10" fill={c.bagColor || '#92400e'} stroke="rgba(0,0,0,.25)"/><rect x="238" y="380" width="24" height="16" rx="6" fill={metal}/></g>}
+        </g>; })()}
         <Prop kind={c.prop}/>
       </g>
     </svg>
@@ -190,6 +209,10 @@ export function randomCharacter(base = {}) {
     shoeColor: pick(SWATCHES.hair), cheekColor: pick(['#fb7185','#f472b6','#facc15','#fdba74']),
     skinTex: pick(['natural','natural','freckles','stripes','scales','glitter']),
     bottomStyle: pick(['pants','shorts','skirt','none']), bottomColor: pick(SWATCHES.outfit),
-    jacket: Math.random() > 0.6, jacketColor: pick(SWATCHES.outfit), cape: Math.random() > 0.78, capeColor: pick(['#dc2626','#7c3aed','#2563eb','#111827']), clothWind: +(0.4 + Math.random() * 1.4).toFixed(1)
+    jacket: Math.random() > 0.6, jacketColor: pick(SWATCHES.outfit), cape: Math.random() > 0.78, capeColor: pick(['#dc2626','#7c3aed','#2563eb','#111827']), clothWind: +(0.4 + Math.random() * 1.4).toFixed(1),
+    sleeveStyle: pick(['long','long','short','none']), collar: pick(['crew','turtleneck','none']), shoeStyle: pick(['sneakers','boots','heels']),
+    pattern: pick(['solid','solid','stripes','checker','camo','stars']), gloves: Math.random() > 0.65,
+    acc: Array.from({length: Math.floor(Math.random()*4)}, () => pick(['earrings','necklace','watch','scarf','bag'])).filter((v,i,a)=>a.indexOf(v)===i),
+    metal: pick(['gold','silver','rose']), scarfColor: pick(SWATCHES.outfit), bagColor: pick(SWATCHES.outfit)
   };
 }
