@@ -140,8 +140,8 @@ input[type=color].sw{background:none}
 .style-card.on{border-color:var(--gold);background:var(--panel2)}
 
 /* 3D pro editor */
-.ed-grid{display:grid;grid-template-columns:264px minmax(0,1fr) 332px;gap:16px;align-items:start}
-@media(max-width:1180px){.ed-grid{grid-template-columns:230px minmax(0,1fr) 300px}}
+.ed-grid{display:grid;grid-template-columns:232px minmax(0,1fr) 304px;gap:14px;align-items:stretch}
+@media(max-width:1180px){.ed-grid{grid-template-columns:208px minmax(0,1fr) 282px}}
 @media(max-width:980px){.ed-grid{grid-template-columns:1fr}}
 .ed-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
 .ed-panel-head{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:700;margin:0 0 12px;display:flex;align-items:center;gap:8px}
@@ -164,6 +164,47 @@ input[type=color].sw{background:none}
 .kf:hover{background:#fff}
 .tl-ruler{display:flex;justify-content:space-between;font-size:10px;color:var(--faint);font-family:ui-monospace,monospace;margin-top:5px}
 .mat-preview{height:44px;border-radius:8px;border:1px solid var(--line2);margin-bottom:10px;background:linear-gradient(135deg,#3a332a,#171512)}
+
+/* vast creation workspaces — 2D remodel + 3D Pro stage-first debug/layout pass */
+.main-creation{padding-top:18px;padding-bottom:42px}
+.main-creation .topbar{margin-bottom:12px;padding-bottom:10px}
+.main-creation .topbar h1{font-size:27px}
+.main-creation .topbar p{margin-top:2px}
+.creation-presets{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:8px;scrollbar-width:thin}
+.creation-presets .preset{flex:0 0 138px;padding:7px 8px 8px}
+.creation-presets .preset-icon{font-size:23px!important;padding:1px 0!important;line-height:1.15}
+.creation-presets .preset .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.char-svg{display:block;width:100%;height:auto}
+.char2d-workspace{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:16px;align-items:start}
+.char2d-center{min-width:0}
+.char2d-stage{height:clamp(640px,calc(100vh - 252px),940px);min-height:640px;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;padding:24px!important;cursor:pointer;background:radial-gradient(720px 460px at 50% 30%,#211b15,#0c0b0a 72%);overflow:hidden}
+.char2d-stage .char-svg{width:auto;height:100%;max-width:100%;filter:drop-shadow(0 28px 34px rgba(0,0,0,.48))}
+.stage-name-chip{position:absolute;top:12px;left:12px;z-index:6}
+.creator-dock{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.creator-dock .dock-spacer{width:1px;height:24px;background:var(--line2);margin:0 2px}
+.creator-inspector{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+.cast-strip-card{margin-top:14px;padding:14px 16px}
+.cast-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.cast-strip .seg{flex-wrap:nowrap}
+.cast-strip .seg button{white-space:nowrap}
+.pro3d-shell{min-width:0}
+.rail-panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+.pro3d-inspector{align-self:start}
+.pro3d-stage{height:clamp(640px,calc(100vh - 205px),980px);min-height:640px}
+.pro3d-stage canvas{display:block}
+@media(max-width:1080px){
+  .char2d-workspace{grid-template-columns:1fr}
+  .char2d-stage{height:70vh;min-height:560px}
+  .creator-inspector{position:static;max-height:none;overflow:visible}
+}
+@media(max-width:980px){
+  .pro3d-stage{height:68vh;min-height:540px}
+  .rail-panel{position:static;max-height:none;overflow:visible}
+}
+@media(max-width:640px){
+  .char2d-stage{height:62vh;min-height:500px;padding:16px!important}
+  .creator-dock .btn{flex:1 1 auto;justify-content:center}
+}
 
 /* photoshop */
 .ps-tools{display:flex;flex-direction:column;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:8px;flex:0 0 auto}

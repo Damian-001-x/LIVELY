@@ -233,7 +233,7 @@ export default function App() {
           <div style={{ marginTop: 8 }}>Vercel · production<br />Linear · OMN · Drive · synced</div>
         </div>
       </aside>
-      <main className="main">
+      <main className={`main ${view === 'char2d' || view === 'char3d' ? 'main-creation' : ''}`}>
         <div className="topbar">
           <div><h1>{TITLES[view][0]}</h1><p>{TITLES[view][1]}</p></div>
           <div className="spacer" />
@@ -315,36 +315,37 @@ export default function App() {
         )}
 
         {view === 'char2d' && (
-          <div>
-            <div className="preset-row">{CHAR_PRESETS.map((p, i) => <button key={i} className="preset" onClick={() => setCharCfg({ ...CHAR_DEFAULT, ...p })}><div style={{ fontSize: 34, padding: '14px 0' }}>{i === 1 ? '🤖' : i === 2 ? '🧸' : i === 5 ? '🦊' : i === 4 ? '👽' : i === 3 ? '🛹' : '🎧'}</div><div className="small"><b>{p.name}</b><br /><span className="muted">{p.species} · {p.outfit}</span></div></button>)}</div>
-            <div className="grid" style={{ gridTemplateColumns: 'minmax(0,1fr) 360px' }} id="c2d-grid">
-              <style>{`@media(max-width:1000px){#c2d-grid{grid-template-columns:1fr!important}}`}</style>
-              <div>
-                <div className={`stage-wrap char-stage ${jiggleOn ? 'jiggle-on' : ''}`} style={{ padding: 18, cursor: 'pointer' }} onClick={charStageTap}>
+          <div className="char2d-shell">
+            <div className="preset-row creation-presets">{CHAR_PRESETS.map((p, i) => <button key={i} className="preset" onClick={() => setCharCfg({ ...CHAR_DEFAULT, ...p })}><div className="preset-icon" style={{ fontSize: 34, padding: '14px 0' }}>{i === 1 ? '🤖' : i === 2 ? '🧸' : i === 5 ? '🦊' : i === 4 ? '👽' : i === 3 ? '🛹' : '🎧'}</div><div className="small"><b>{p.name}</b><br /><span className="muted">{p.species} · {p.outfit}</span></div></button>)}</div>
+            <div className="char2d-workspace">
+              <div className="char2d-center">
+                <div className={`stage-wrap char-stage char2d-stage ${jiggleOn ? 'jiggle-on' : ''}`} onClick={charStageTap}>
+                  <span className="chip stage-name-chip">☺ {shownCfg.name} · {shownCfg.species} · {shownCfg.pose}</span>
                   <Character2D ref={charSvgRef} cfg={shownCfg} animated />
                   {hearts.map(h => <span key={h.id} className="heart-pop" style={{ left: `${h.x}%`, top: `${h.y}%` }}>{h.emoji}</span>)}
                   <span className="chip touch-chip" style={{ background: 'rgba(191,160,95,.9)', color: '#171207' }}>{touchMsg}</span>
                 </div>
-                <div className="row" style={{ marginTop: 12, justifyContent: 'center' }}>
+                <div className="creator-dock" aria-label="2D creation actions">
                   <button className="btn" onClick={() => setCharCfg(c => randomCharacter(c))}>🎲 Randomise</button>
                   <button className="btn" onClick={() => { setCast2d(cs => [{ ...charCfg, id: Date.now() }, ...cs].slice(0, 24)); say(`Saved “${charCfg.name}” to cast`); }}>💾 Save to cast</button>
                   <button className="btn cyan" onClick={exportCharPNG}>🖼 Export PNG 3×</button>
                   <button className="btn" onClick={exportCharSVG}>✒ Export SVG</button>
                   <button className="btn primary" onClick={sendCharToStage}>🎬 Send to Live Stage</button>
-                </div>
-                <div className="row" style={{ marginTop: 10, justifyContent: 'center' }}><span className="small muted">Touch test:</span>
+                  <span className="dock-spacer" />
+                  <span className="small muted">Touch test:</span>
                   <button className="btn sm" onClick={() => { setCharTear(true); setTouchMsg('✂️ clothes torn! tap again to restore'); }}>✂ tear</button>
                   <button className="btn sm" onClick={() => { setCharTear(false); setTouchMsg('✨ restored'); }}>restore</button>
                   <button className="btn sm" onClick={() => setChar({ pose: 'dance' })}>dance</button>
                   <button className="btn sm" onClick={() => setChar({ pose: 'jump' })}>jump</button>
                   <button className="btn sm" onClick={() => setChar({ pose: 'wave' })}>wave</button>
                 </div>
-                <div className="card" style={{ marginTop: 16 }}><h3>Saved cast</h3><div className="sub">Tap a character to load it.</div>
+                <div className="card cast-strip-card"><h3>Saved cast</h3><div className="sub">Tap a character to load it.</div>
                   {cast2d.length === 0 ? <p className="muted small">None yet — style Nova and hit “Save to cast”.</p> :
-                    <div className="seg">{cast2d.map(c => <button key={c.id} onClick={() => setCharCfg({ ...CHAR_DEFAULT, ...c })}>{c.species === 'robot' ? '🤖' : c.species === 'fox' ? '🦊' : '🧍'} {c.name}</button>)}</div>}
+                    <div className="cast-strip"><div className="seg">{cast2d.map(c => <button key={c.id} onClick={() => setCharCfg({ ...CHAR_DEFAULT, ...c })}>{c.species === 'robot' ? '🤖' : c.species === 'fox' ? '🦊' : '🧍'} {c.name}</button>)}</div></div>}
                 </div>
               </div>
-              <div className="card">
+              <aside className="card creator-inspector">
+                <h3>Creator Inspector</h3><div className="sub">Every control stays beside the vast stage — scroll the rail while you create.</div>
                 <div className="field"><label>Character name</label><input className="input" value={charCfg.name} onChange={e => setChar({ name: e.target.value })} /></div>
                 <SegRow label="Species / body" val={charCfg.species} opts={SPECIES} on={v => setChar({ species: v })} />
                 <SegRow label="Pose & animation" val={charCfg.pose} opts={POSES} on={v => setChar({ pose: v })} />
@@ -378,7 +379,7 @@ export default function App() {
                 <div className="toggle-row"><span className="small"><b>🎀 Jiggle & bounce physics (2D)</b></span><button className={`switch ${jiggleOn ? 'on' : ''}`} onClick={() => setJiggleOn(v => !v)} /></div>
                 <RangeRow label="Cloth wind" val={charCfg.clothWind || 1} mn={0.2} mx={2.4} st={0.1} on={v => setChar({ clothWind: v })} fmt={v => Number(v).toFixed(1)} />
                 <SegRow label="Eye style" val={charCfg.eyeStyle} opts={['sparkle', 'dot', 'happyArc', 'stars']} on={v => setChar({ eyeStyle: v })} />
-              </div>
+              </aside>
             </div>
           </div>
         )}

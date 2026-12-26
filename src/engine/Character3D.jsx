@@ -1157,11 +1157,11 @@ export default function Character3DStudio({ say, onSendToStage }) {
   const selLabel = (NODE_DEFS.find(n => n[0] === selNode) || [])[1] || selNode;
   const Sw = ({ label, colors, val, onPick, custom }) => <div className="field"><label>{label}</label><div className="swatches">{colors.map(c => <button key={c} className={`sw ${val === c ? 'on' : ''}`} style={{ background: c }} onClick={() => onPick(c)} />)}{custom && <input type="color" className="sw" value={val} onChange={e => onPick(e.target.value)} />}</div></div>;
 
-  return <div>
-    <div className="preset-row">{CHAR3D_PRESETS.map((p, i) => <button key={i} className="preset" onClick={() => setCfg({ ...CHAR3D_DEFAULT, ...p })}><div style={{ fontSize: 34, padding: '14px 0' }}>{i === 1 ? '🤖' : i === 2 ? '🧸' : i === 5 ? '🦊' : i === 4 ? '👽' : i === 3 ? '🛹' : '🎧'}</div><div className="small"><b>{p.name}</b><br /><span className="muted">{p.species} · {p.finish}</span></div></button>)}</div>
+  return <div className="pro3d-shell">
+    <div className="preset-row creation-presets">{CHAR3D_PRESETS.map((p, i) => <button key={i} className="preset" onClick={() => setCfg({ ...CHAR3D_DEFAULT, ...p })}><div className="preset-icon" style={{ fontSize: 34, padding: '14px 0' }}>{i === 1 ? '🤖' : i === 2 ? '🧸' : i === 5 ? '🦊' : i === 4 ? '👽' : i === 3 ? '🛹' : '🎧'}</div><div className="small"><b>{p.name}</b><br /><span className="muted">{p.species} · {p.finish}</span></div></button>)}</div>
     <div className="ed-grid">
       <div>
-        <div className="ed-panel">
+        <div className="ed-panel rail-panel">
           <p className="ed-panel-head">Scene Outliner</p>
           <div className="small muted mono" style={{ marginBottom: 8 }}>{modelState}</div>
           <div className="outliner">
@@ -1191,7 +1191,7 @@ export default function Character3DStudio({ say, onSendToStage }) {
         </div>
       </div>
       <div>
-        <div className="stage-wrap" style={{ position: 'relative', height: 560 }}>
+        <div className="stage-wrap pro3d-stage" style={{ position: 'relative' }}>
           <div ref={mountRef} style={{ position: 'absolute', inset: 0 }} />
           <div className="viewport-hud">
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -1242,7 +1242,7 @@ export default function Character3DStudio({ say, onSendToStage }) {
             <div className="seg">{cast.map(c => <button key={c.id} onClick={() => setCfg({ ...CHAR3D_DEFAULT, ...c })}>{c.species === 'robot' || c.model === 'robot' ? '🤖' : c.species === 'fox' ? '🦊' : '🧍'} {c.name}</button>)}</div>}
         </div>
       </div>
-      <div className="ed-panel">
+      <div className="ed-panel rail-panel pro3d-inspector">
         <div className="ed-sec">
           <p className="ed-panel-head">Character Rig</p>
           <div className="field"><label>Character name</label><input className="input" value={cfg.name} onChange={e => set({ name: e.target.value })} /></div>
