@@ -661,12 +661,26 @@ function Swatches({ label, colors, value, onPick }) {
 
 function CharView({ charCfg, setCharCfg, characters, downloadCharSVG, downloadCharPNG, saveCharacter, sendCharToStage, charWrapRef, say, setCharacters }) {
   const set = (patch) => setCharCfg(c => ({ ...c, ...patch }));
+  const [touchFx, setTouchFx] = useState(null);
+  const touchTimer = useRef(null);
+  const poke2D = () => {
+    const kinds = [{ exp: 'love', pose: 'jump' }, { exp: 'grin', pose: 'dance' }, { exp: 'surprised', pose: 'jump' }];
+    const k = kinds[Math.floor(Math.random() * kinds.length)];
+    setTouchFx({ ...k, id: Date.now() });
+    clearTimeout(touchTimer.current);
+    touchTimer.current = setTimeout(() => setTouchFx(null), 1150);
+  };
+  const shownCfg = touchFx ? { ...charCfg, expression: touchFx.exp, pose: touchFx.pose } : charCfg;
   return <div>
     <div className="preset-row">{CHAR_PRESETS.map((p, i) => <button key={i} className="preset" onClick={() => setCharCfg({ ...p })}><CharacterSVG cfg={p} animated={false} uid={'pre' + i} /><div className="small" style={{ marginTop: 4 }}><b>{p.name}</b> · {p.species}</div></button>)}</div>
     <div className="grid" style={{ gridTemplateColumns: 'minmax(0,1fr) 380px' }} id="char-grid">
       <style>{`@media(max-width:1000px){#char-grid{grid-template-columns:1fr!important}}`}</style>
       <div>
-        <div className="char-stage" ref={charWrapRef}><CharacterSVG cfg={charCfg} uid="main" /></div>
+        <div className="char-stage" ref={charWrapRef} style={{ position: 'relative', overflow: 'hidden', cursor: 'pointer' }} onClick={poke2D} title="Tap the character!">
+          <CharacterSVG cfg={shownCfg} uid="main" />
+          {touchFx && [0, 1, 2, 3, 4, 5].map(i => <span key={i} className="heart-pop" style={{ left: `${28 + i * 9}%`, bottom: '38%', animationDelay: `${i * 0.07}s` }}>{i % 2 ? '💖' : '✨'}</span>)}
+          <span className="chip touch-chip">👆 Tap {charCfg.name} — watch the reaction!</span>
+        </div>
         <div className="row" style={{ marginTop: 12, justifyContent: 'center' }}>
           <button className="btn" onClick={() => setCharCfg(c => randomCharacter(c))}>🎲 Randomise</button>
           <button className="btn" onClick={saveCharacter}>💾 Save to cast</button>
@@ -694,6 +708,12 @@ function CharView({ charCfg, setCharCfg, characters, downloadCharSVG, downloadCh
         <Swatches label="Outfit colour" colors={SWATCHES.outfit} value={charCfg.outfitColor} onPick={c => set({ outfitColor: c })} />
         <Swatches label="Eye colour" colors={SWATCHES.eye} value={charCfg.eyeColor} onPick={c => set({ eyeColor: c })} />
         <div className="range-row"><span>Head size</span><input type="range" min="0.75" max="1.35" step="0.05" value={charCfg.headScale} onChange={e => set({ headScale: +e.target.value })} /><b>{Number(charCfg.headScale).toFixed(2)}×</b></div>
+        <div className="field"><label>Skin texture</label><div className="seg">{['natural','freckles','stripes','scales','glitter'].map(p => <button key={p} className={(charCfg.skinTex || 'natural') === p ? 'on' : ''} onClick={() => set({ skinTex: p })}>{p}</button>)}</div></div>
+        <div className="field"><label>Bottoms</label><div className="seg">{['pants','shorts','skirt','none'].map(p => <button key={p} className={(charCfg.bottomStyle || 'pants') === p ? 'on' : ''} onClick={() => set({ bottomStyle: p })}>{p}</button>)}</div></div>
+        <div className="field"><label>Bottoms colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${charCfg.bottomColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ bottomColor: c })} />)}<input type="color" className="sw" value={charCfg.bottomColor || '#334155'} onChange={e => set({ bottomColor: e.target.value })} /></div></div>
+        {[['Layered jacket', 'jacket'], ['Flowing cape', 'cape']].map(([l, k]) => <div className="toggle-row" key={k}><span className="small"><b>{l}</b></span><button className={`switch ${charCfg[k] ? 'on' : ''}`} onClick={() => set({ [k]: !charCfg[k] })} /></div>)}
+        <div className="field"><label>Jacket / cape colours</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${charCfg.jacketColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ jacketColor: c, capeColor: c })} />)}</div></div>
+        <div className="range-row"><span>Cloth wind</span><input type="range" min="0.2" max="2.4" step="0.1" value={charCfg.clothWind || 1} onChange={e => set({ clothWind: +e.target.value })} /><b>{(charCfg.clothWind || 1).toFixed(1)}</b></div>
         <div className="field"><label>Eye style</label><div className="seg">{['sparkle','dot','happyArc','stars'].map(p => <button key={p} className={charCfg.eyeStyle === p ? 'on' : ''} onClick={() => set({ eyeStyle: p })}>{p}</button>)}</div></div>
       </div>
     </div>
