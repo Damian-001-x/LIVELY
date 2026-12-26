@@ -192,6 +192,8 @@ input[type=color].sw{background:none}
 .pro3d-inspector{align-self:start}
 .pro3d-stage{height:clamp(640px,calc(100vh - 205px),980px);min-height:640px}
 .pro3d-stage canvas{display:block}
+.ai-gen-sec{background:linear-gradient(180deg,rgba(191,160,95,.10),transparent);border:1px solid var(--line2);border-radius:10px;padding:12px}
+.ai-gen-sec .ai-prompt{resize:vertical;min-height:72px;line-height:1.45}
 @media(max-width:1080px){
   .char2d-workspace{grid-template-columns:1fr}
   .char2d-stage{height:70vh;min-height:560px}

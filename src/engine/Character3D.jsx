@@ -11,6 +11,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
 import { clone as skeletonClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { SWATCHES } from './Character2D.jsx';
+import { directScene, randomScenePrompt } from './AIDirector.js';
 import michelleUrl from '../assets/models/Michelle.glb?url';
 import xbotUrl from '../assets/models/XBot.glb?url';
 import robotUrl from '../assets/models/RobotExpressive.glb?url';
@@ -245,6 +246,9 @@ export default function Character3DStudio({ say, onSendToStage }) {
   const [tlTime, setTlTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [modelState, setModelState] = useState('loading rigged models…');
+  const [aiPrompt, setAiPrompt] = useState('cyan neon robot hero with a glowing sword, cinematic studio light');
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiNote, setAiNote] = useState('AI generation ready — describe a character; the director builds the rig, wardrobe, pose, lighting and a safe visible camera setup.');
   const TL_DUR = 8;
 
   const stateRef = useRef({});
@@ -260,9 +264,10 @@ export default function Character3DStudio({ say, onSendToStage }) {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setClearColor(new THREE.Color('#171736'), 1);
     mount.appendChild(renderer.domElement);
     const el = renderer.domElement;
-    el.style.cursor = 'grab'; el.style.touchAction = 'none'; el.style.display = 'block'; el.style.width = '100%'; el.style.height = '100%';
+    el.style.cursor = 'grab'; el.style.touchAction = 'none'; el.style.display = 'block'; el.style.width = '100%'; el.style.height = '100%'; el.style.background = '#171736';
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#171736');
@@ -291,12 +296,16 @@ export default function Character3DStudio({ say, onSendToStage }) {
     const loader = new GLTFLoader();
     (async () => {
       try {
-        const [f, m, r] = await Promise.all([
+        const [f, m, r] = await Promise.allSettled([
           loader.loadAsync(michelleUrl), loader.loadAsync(xbotUrl), loader.loadAsync(robotUrl),
         ]);
-        templates.female = f; templates.male = m; templates.robot = r;
+        if (f.status === 'fulfilled') templates.female = f.value;
+        if (m.status === 'fulfilled') templates.male = m.value;
+        if (r.status === 'fulfilled') templates.robot = r.value;
+        const loaded = Object.keys(templates);
+        if (!loaded.length) throw new Error('all rigged GLB models failed to load');
         templatesReady = true;
-        setModelState('rigged engine online ✓');
+        setModelState(`rigged engine online ✓ · ${loaded.join(', ')} ready`);
         rebuild(stateRef.current.cfg);
       } catch (e) { setModelState('model load failed: ' + e.message); }
     })();
@@ -305,6 +314,8 @@ export default function Character3DStudio({ say, onSendToStage }) {
     let modelKey = null;
     const bindData = {}; // boneId -> {rot:Euler, pos:Vector3, scale:Vector3}
     const userXform = {}; // boneId/root -> {rotOff:Euler, posOff:Vector3, scaleMul:Vector3}
+    const baseXforms = {};
+    let composer = null, bloomPass = null, bokehPass = null, tc = null;
     let userRootRotY = 0;
     let headPhysFactor = 1, headReactFactor = 1, hipsBounceOff = 0;
 
@@ -638,8 +649,9 @@ export default function Character3DStudio({ say, onSendToStage }) {
 
     function rebuild(c) {
       const token = ++buildToken;
-      const mk = modelFor(c);
-      if (!templatesReady || !templates[mk]) return;
+      const wantedMk = modelFor(c);
+      const mk = templates[wantedMk] ? wantedMk : (templates.female ? 'female' : templates.male ? 'male' : templates.robot ? 'robot' : null);
+      if (!templatesReady || !mk) return;
       if (char) {
         scene.remove(char);
         char.traverse(o => { if (o.isMesh && o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(mm => mm.dispose && mm.dispose()); } });
@@ -671,6 +683,8 @@ export default function Character3DStudio({ say, onSendToStage }) {
       if (attached.hairWrap) nodeMap.hair = attached.hairWrap;
       // jacket visual: open panels over torso + sleeves on upper arms
       if (c.jacket && rig.torso) {
+        const jacketBox = new THREE.Box3().setFromObject(modelRoot);
+        const H = Math.max(0.5, jacketBox.max.y - jacketBox.min.y);
         const jm = physMat(c.jacketColor || '#111827', c);
         const tp2 = new THREE.Vector3(); rig.torso.getWorldPosition(tp2);
         const jg = new THREE.Group();
@@ -689,7 +703,7 @@ export default function Character3DStudio({ say, onSendToStage }) {
       if (c.hairStyle && c.hairStyle !== 'bald' && !nodeMap.hair) { /* hair group exists via attachments */ }
       Object.entries(nodeMap).forEach(([id, o]) => { if (o) o.userData.nodeId = id; });
       // normalise: scale model so the skinned mesh spans ~1.8 units on the floor (robust vs clip binds)
-      { const hb = new THREE.Box3().setFromObject(modelRoot); const h0 = Math.max(0.001, hb.max.y - hb.min.y); const k = 1.8 / h0; rootObj.scale.setScalar(k); char.position.y = -hb.min.y * k; }
+      { const hb = new THREE.Box3().setFromObject(modelRoot); const h0 = Math.max(0.001, hb.max.y - hb.min.y); const k = 1.8 / h0; modelRoot.scale.setScalar(k); char.position.y = -hb.min.y * k; }
       // base xforms (for root/light reset + bone reference)
       Object.entries(nodeMap).forEach(([id, o]) => { if (o && o.position && (id === 'root' || id === 'lighting')) baseXforms[id] = { p: o.position.toArray(), r: o.rotation.toArray(), s: o.scale.toArray() }; });
       // mixer + clips
@@ -1144,6 +1158,63 @@ export default function Character3DStudio({ say, onSendToStage }) {
   const doGLB = async () => { try { const r = await apiRef.current.exportGLB(); const blob = r instanceof ArrayBuffer ? new Blob([r], { type: 'model/gltf-binary' }) : new Blob([JSON.stringify(r)], { type: 'model/gltf+json' }); const u = URL.createObjectURL(blob); dl(u, `${cfg.name}.glb`); setTimeout(() => URL.revokeObjectURL(u), 5000); say('GLB exported 🧊'); } catch (e) { say('GLB export failed: ' + e.message); } };
   const sendToStage = () => { const url = apiRef.current.capturePNG(); onSendToStage?.(url, `${cfg.name} 3D render`); };
   const saveCast = () => { const list = [{ ...cfg, id: Date.now() }, ...cast].slice(0, 24); setCast(list); try { localStorage.setItem('lively_cast3d_v8', JSON.stringify(list)); } catch {} say(`Saved “${cfg.name}” to 3D cast`); };
+  const aiGenerate3D = async () => {
+    if (aiBusy) return;
+    const prompt = (aiPrompt || '').trim() || randomScenePrompt();
+    setAiPrompt(prompt); setAiBusy(true);
+    setAiNote('AI Director is analysing the prompt, casting the rigged model, styling wardrobe/pose and applying a safe visible camera + lighting setup…');
+    await new Promise(r => setTimeout(r, 650));
+    const text = prompt.toLowerCase(); const plan = directScene(prompt);
+    const has = (...ws) => ws.some(w => text.includes(w));
+    const colorMap = { cyan: '#22d3ee', pink: '#ec4899', purple: '#7c3aed', violet: '#7c3aed', gold: '#f5c451', yellow: '#facc15', red: '#dc2626', green: '#16a34a', blue: '#2563eb', orange: '#fb923c', black: '#111827', white: '#f8fafc', silver: '#cbd5e1' };
+    const colorName = Object.keys(colorMap).find(c => has(c)) || 'violet';
+    const mainColor = colorMap[colorName];
+    let model = 'female', species = 'human';
+    if (has('robot', 'cyborg', 'android', 'mech', 'bot')) { model = 'robot'; species = 'robot'; }
+    else if (has('fox', 'werefox')) { species = 'fox'; model = has('male', 'man', 'boy') ? 'male' : 'female'; }
+    else if (has('alien')) { species = 'alien'; model = 'female'; }
+    else if (has('creature', 'monster', 'cat', 'bunny')) { species = 'creature'; model = 'female'; }
+    else if (has('chibi', 'cute', 'kawaii')) { species = 'chibi'; model = 'female'; }
+    if (has('male', 'man ', 'boy', 'king', 'knight')) model = model === 'robot' ? 'robot' : 'male';
+    if (has('female', 'woman', 'girl', 'queen', 'princess')) model = model === 'robot' ? 'robot' : 'female';
+    const outfit = has('armor', 'armour', 'knight', 'warrior', 'viking') ? 'armor' : has('spacesuit', 'astronaut', 'astro') ? 'spacesuit' : has('dress', 'gown') ? 'dress' : has('jersey', 'sport', 'runner', 'football') ? 'jersey' : has('suit', 'business', 'tuxedo') ? 'suit' : has('hoodie', 'street', 'skater') ? 'hoodie' : (plan.mood === 'cute' ? 'dress' : 'hoodie');
+    const pose = has('dance', 'dancing', 'disco') ? 'dance' : has('run', 'runner', 'sprint') ? 'run' : has('jump', 'leap') ? 'jump' : has('sleep', 'sleepy') ? 'sleep' : has('talk', 'speak', 'present', 'speech') ? 'talk' : has('spin', 'twirl') ? 'spin' : (plan.pose || 'idle');
+    const hairStyle = model === 'robot' ? (has('mohawk') ? 'mohawk' : 'bald') : has('mohawk') ? 'mohawk' : has('bun') ? 'bun' : has('twin', 'pigtail') ? 'twin' : has('bob') ? 'bob' : has('long') ? 'long' : has('caphair', 'short hair', 'buzz') ? 'caphair' : has('bald') ? 'bald' : 'spiky';
+    const prop = has('sword', 'katana') ? 'sword' : has('mic', 'microphone', 'singer') ? 'mic' : has('gamepad', 'gamer', 'controller') ? 'gamepad' : has('camera', 'photographer') ? 'camera' : has('skateboard', 'skater') ? 'skateboard' : has('star', 'magic', 'wand') ? 'star' : 'none';
+    const acc = [];
+    if (has('headphone')) acc.push('headphones');
+    if (has('glasses', 'sunglasses')) acc.push(has('sunglass') ? 'sunglasses' : 'glasses');
+    if (has('cap', 'hat')) acc.push('cap');
+    if (has('crown', 'royal', 'king', 'queen')) acc.push('crown');
+    if (has('bow', 'ribbon')) acc.push('bow');
+    if (has('earring')) acc.push('earrings');
+    if (has('necklace')) acc.push('necklace');
+    if (has('watch')) acc.push('watch');
+    if (has('scarf')) acc.push('scarf');
+    if (has('bag')) acc.push('bag');
+    const isNeon = has('neon', 'cyber', 'glitch', 'club', 'arcade');
+    const isSunset = has('sunset', 'lava', 'golden hour', 'warm');
+    const light = isNeon ? 'neon' : isSunset ? 'sunset' : has('noir', 'dark alley', 'shadow', 'moody') ? 'noir' : 'studio';
+    const generated = {
+      ...random3D(cfg),
+      name: `${colorName[0].toUpperCase() + colorName.slice(1)} ${plan.mood[0].toUpperCase() + plan.mood.slice(1)} AI`,
+      species, model, outfit, outfitColor: mainColor, tint: outfit === 'armor' ? 0.45 : 0.55,
+      hairStyle, hairColor: has('pink') ? '#ec4899' : mainColor, pose, prop,
+      acc: [...new Set(acc)], accessory: acc[0] || (model === 'robot' ? 'antenna' : 'none'),
+      finish: isNeon ? 'neon' : has('metal', 'gold', 'chrome') ? 'metallic' : has('glossy', 'shiny') ? 'glossy' : has('clay') ? 'clay' : 'matte',
+      light, backdrop: isNeon ? '#0b1026' : isSunset ? '#3b1d0a' : has('forest') ? '#052e16' : '#171736',
+      envMap: true, quality: 'balanced', exposure: isNeon ? 1.25 : 1.15, camFov: 50,
+      bloom: isNeon ? 0.75 : has('cinematic') ? 0.35 : 0, dof: false,
+      jacket: has('jacket', 'coat'), cape: has('cape', 'king', 'queen', 'knight', 'hero'), hood: has('hood'), belt: !has('no belt'), gloves: has('glove'),
+      metal: has('silver') ? 'silver' : has('rose') ? 'rose' : 'gold',
+      rig: { ...CHAR3D_DEFAULT.rig, crouch: has('crouch', 'sneak') ? 0.45 : 0, headTurn: has('looking', 'side profile') ? 0.45 : 0 },
+      partMats: {},
+    };
+    setCfg(generated); setSelNode('root');
+    setAiNote(`AI Director cast the ${generated.model} rig as ${generated.species}, styled ${generated.outfit}, pose ${generated.pose}, light ${generated.light}. Safe exposure/camera were forced so the viewport renders visibly.`);
+    setAiBusy(false);
+    say(`AI generated ${generated.name} ✨`);
+  };
 
   const Seg = ({ label, val, opts, on }) => <div className="field"><label>{label}</label><div className="seg">{opts.map(o => <button key={o} className={val === o ? 'on' : ''} onClick={() => on(o)}>{o}</button>)}</div></div>;
   const Slider = ({ label, k, mn, mx, st = 0.05, u = '×' }) => <div className="range-row"><span>{label}</span><input type="range" min={mn} max={mx} step={st} value={cfg[k]} onChange={e => set({ [k]: +e.target.value })} /><b>{Number(cfg[k]).toFixed(2)}{u}</b></div>;
@@ -1198,6 +1269,7 @@ export default function Character3DStudio({ say, onSendToStage }) {
               <span className="chip">🧭 {viewLabel}</span>
               <span className="chip">◆ {selLabel}</span>
               <span className="chip muted" style={{ color: '#a79b88' }}>Drag orbit · scroll zoom · pinch · click part to select</span>
+              <span className="chip">⬢ {modelState}</span>
             </div>
             <span className="chip" style={{ background: 'rgba(191,160,95,.88)', color: '#171207' }}>{touchLabel}</span>
           </div>
@@ -1225,6 +1297,7 @@ export default function Character3DStudio({ say, onSendToStage }) {
           <p className="small muted" style={{ margin: '2px 0 0' }}>Real Mixamo bone rig: pose with clips + rig sliders + gizmo, scrub, then ◆ — playback interpolates your rig & root motion over the clip.</p>
         </div>
         <div className="row" style={{ marginTop: 12, justifyContent: 'center' }}>
+          <button className="btn primary" disabled={aiBusy} onClick={aiGenerate3D}>{aiBusy ? '✨ AI generating…' : '✨ AI Generate'}</button>
           <button className="btn" onClick={() => setCfg(c => random3D(c))}>🎲 Randomise 3D</button>
           <button className="btn" onClick={saveCast}>💾 Save to 3D cast</button>
           <button className="btn cyan" onClick={doPNG}>📸 Ultra PNG</button>
@@ -1243,6 +1316,15 @@ export default function Character3DStudio({ say, onSendToStage }) {
         </div>
       </div>
       <div className="ed-panel rail-panel pro3d-inspector">
+        <div className="ed-sec ai-gen-sec">
+          <p className="ed-panel-head">✨ AI Generation</p>
+          <div className="field"><label>Describe the 3D character</label><textarea className="input ai-prompt" rows="3" value={aiPrompt} onChange={e => setAiPrompt(e.target.value)} placeholder="cyan neon robot hero with a glowing sword, cinematic studio light" /></div>
+          <div className="row">
+            <button className="btn primary sm" disabled={aiBusy} onClick={aiGenerate3D}>{aiBusy ? 'AI generating…' : '✨ Generate with AI'}</button>
+            <button className="btn sm" onClick={() => setAiPrompt(randomScenePrompt())}>🎲 Prompt idea</button>
+          </div>
+          <p className="small muted" style={{ margin: '9px 0 0' }}>{aiNote}</p>
+        </div>
         <div className="ed-sec">
           <p className="ed-panel-head">Character Rig</p>
           <div className="field"><label>Character name</label><input className="input" value={cfg.name} onChange={e => set({ name: e.target.value })} /></div>
