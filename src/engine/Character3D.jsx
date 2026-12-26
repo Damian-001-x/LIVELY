@@ -6,15 +6,17 @@ import { SWATCHES } from './Character.jsx';
 export const CHAR3D_DEFAULT = {
   name: 'Nova-3D', species: 'human', skin: '#f2c49b', hairStyle: 'spiky', hairColor: '#22d3ee',
   outfit: 'hoodie', outfitColor: '#7c3aed', shoeColor: '#facc15', accessory: 'headphones', prop: 'mic',
-  pose: 'wave', height: 1, headScale: 1, shoulder: 1, limb: 1, finish: 'matte', light: 'studio', backdrop: '#171736'
+  pose: 'wave', height: 1, headScale: 1, shoulder: 1, limb: 1, finish: 'matte', light: 'studio', backdrop: '#171736',
+  skinTex: 'natural', skinDetail: 0.6, cheek: 1,
+  bottomStyle: 'pants', bottomColor: '#334155', jacket: false, jacketColor: '#111827', hood: false, belt: false, cape: false, capeColor: '#dc2626', clothWind: 1
 };
 export const CHAR3D_PRESETS = [
-  { ...CHAR3D_DEFAULT, name: 'Nova-3D', species: 'human', hairStyle: 'spiky', outfit: 'hoodie', outfitColor: '#7c3aed', accessory: 'headphones', prop: 'mic', pose: 'wave', finish: 'matte', light: 'neon', backdrop: '#0b1026' },
+  { ...CHAR3D_DEFAULT, name: 'Nova-3D', species: 'human', hairStyle: 'spiky', outfit: 'hoodie', outfitColor: '#7c3aed', accessory: 'headphones', prop: 'mic', pose: 'wave', finish: 'matte', light: 'neon', backdrop: '#0b1026', skinTex: 'glitter', jacket: true, jacketColor: '#111827', cape: true, capeColor: '#7c3aed', belt: true, bottomStyle: 'pants', bottomColor: '#1e3a8a', clothWind: 1.2 },
   { ...CHAR3D_DEFAULT, name: 'Pixel-3D', species: 'robot', skin: '#dbeafe', hairStyle: 'mohawk', hairColor: '#f472b6', outfit: 'armor', outfitColor: '#94a3b8', accessory: 'antenna', prop: 'gamepad', pose: 'dance', finish: 'metallic', light: 'neon', backdrop: '#020617' },
   { ...CHAR3D_DEFAULT, name: 'Mochi-3D', species: 'creature', skin: '#fbcfe8', hairStyle: 'bun', hairColor: '#a78bfa', outfit: 'dress', outfitColor: '#ec4899', accessory: 'bow', prop: 'star', pose: 'jump', headScale: 1.25, finish: 'clay', light: 'studio', backdrop: '#2b1030' },
   { ...CHAR3D_DEFAULT, name: 'Kai-3D', species: 'chibi', skin: '#8d5524', hairStyle: 'caphair', hairColor: '#111827', outfit: 'jersey', outfitColor: '#16a34a', accessory: 'cap', prop: 'skateboard', pose: 'run', headScale: 1.3, limb: 0.85, finish: 'glossy', light: 'sunset', backdrop: '#3b1d0a' },
   { ...CHAR3D_DEFAULT, name: 'Zara-3D', species: 'alien', skin: '#a5f3fc', hairStyle: 'twin', hairColor: '#38bdf8', outfit: 'spacesuit', outfitColor: '#f8fafc', accessory: 'glasses', prop: 'sword', pose: 'hero', finish: 'glossy', light: 'studio', backdrop: '#101a3a' },
-  { ...CHAR3D_DEFAULT, name: 'Finn-3D', species: 'fox', skin: '#fb923c', hairStyle: 'bald', hairColor: '#fb923c', outfit: 'hoodie', outfitColor: '#2563eb', accessory: 'sunglasses', prop: 'camera', pose: 'talk', finish: 'neon', light: 'sunset', backdrop: '#052e16' },
+  { ...CHAR3D_DEFAULT, name: 'Finn-3D', species: 'fox', skin: '#fb923c', hairStyle: 'bald', hairColor: '#fb923c', outfit: 'hoodie', outfitColor: '#2563eb', accessory: 'sunglasses', prop: 'camera', pose: 'talk', finish: 'neon', light: 'sunset', backdrop: '#052e16', skinTex: 'stripes', bottomStyle: 'shorts', bottomColor: '#f97316', hood: true },
 ];
 const POSES = ['idle', 'wave', 'dance', 'run', 'jump', 'hero', 'talk', 'sleep', 'spin'];
 const rnd = a => a[Math.floor(Math.random() * a.length)];
@@ -29,7 +31,11 @@ function random3D(base) {
     prop: rnd(['none', 'mic', 'gamepad', 'camera', 'skateboard', 'star', 'sword']),
     pose: rnd(POSES), finish: rnd(['matte', 'glossy', 'metallic', 'neon', 'clay']),
     light: rnd(['studio', 'neon', 'sunset', 'noir']), backdrop: rnd(['#171736', '#0b1026', '#2b1030', '#052e16', '#3b1d0a', '#101a3a']),
-    headScale: +(0.85 + Math.random() * 0.5).toFixed(2), shoulder: +(0.85 + Math.random() * 0.35).toFixed(2)
+    headScale: +(0.85 + Math.random() * 0.5).toFixed(2), shoulder: +(0.85 + Math.random() * 0.35).toFixed(2),
+    skinTex: rnd(['natural','natural','freckles','scales','stripes','panels','glitter']), skinDetail: +(0.3+Math.random()*0.7).toFixed(2), cheek: +(0.4+Math.random()*1.4).toFixed(2),
+    bottomStyle: rnd(['pants','shorts','skirt','none']), bottomColor: rnd(SWATCHES.outfit),
+    jacket: Math.random() > 0.55, jacketColor: rnd(SWATCHES.outfit), hood: Math.random() > 0.7, belt: Math.random() > 0.6,
+    cape: Math.random() > 0.72, capeColor: rnd(['#dc2626','#7c3aed','#2563eb','#111827','#ec4899']), clothWind: +(0.3+Math.random()*1.7).toFixed(1)
   };
 }
 
@@ -48,25 +54,44 @@ function mat(color, cfg, opts = {}) {
 }
 function mesh(geo, material, x = 0, y = 0, z = 0) { const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; return m; }
 
+function makeSkinTexture(cfg) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 512;
+  const x = cv.getContext('2d'); const d = cfg.skinDetail ?? 0.6;
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, 512, 512);
+  if (cfg.skinTex === 'freckles') { x.fillStyle = 'rgba(146,64,14,0.85)'; let seed = 42; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 260 * d; i++) { x.beginPath(); x.arc(r() * 512, r() * 512, 1 + r() * 3.2, 0, 7); x.fill(); } }
+  if (cfg.skinTex === 'scales') { x.strokeStyle = `rgba(15,118,110,${0.35 + d * 0.5})`; x.lineWidth = 4; for (let ry = 0; ry < 16; ry++) for (let rx = 0; rx < 16; rx++) { x.beginPath(); x.arc(rx * 32 + (ry % 2 ? 16 : 0), ry * 32, 17, 0, Math.PI); x.stroke(); } }
+  if (cfg.skinTex === 'stripes') { x.strokeStyle = `rgba(146,64,14,${0.3 + d * 0.45})`; x.lineWidth = 7 + d * 6; x.lineCap = 'round'; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(-10, 40 + i * 56); x.bezierCurveTo(170, 20 + i * 56, 340, 80 + i * 56, 522, 40 + i * 56); x.stroke(); } }
+  if (cfg.skinTex === 'panels') { x.strokeStyle = `rgba(51,65,85,${0.4 + d * 0.5})`; x.lineWidth = 5; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * 128, 0); x.lineTo(i * 128, 512); x.stroke(); x.beginPath(); x.moveTo(0, i * 128); x.lineTo(512, i * 128); x.stroke(); } x.fillStyle = 'rgba(71,85,105,.8)'; for (let ry = 0; ry < 4; ry++) for (let rx = 0; rx < 4; rx++) [[14,14],[114,14],[14,114],[114,114]].forEach(([ox,oy]) => { x.beginPath(); x.arc(rx*128+ox, ry*128+oy, 5, 0, 7); x.fill(); }); }
+  if (cfg.skinTex === 'glitter') { const cols = ['#facc15','#ec4899','#22d3ee','#a78bfa']; let seed = 7; const r = () => (seed = (seed * 48271) % 2147483647) / 2147483647; for (let i = 0; i < 220 * d; i++) { x.fillStyle = cols[i % 4]; const px = r()*512, py = r()*512, sz = 3 + r()*6; x.beginPath(); x.moveTo(px, py-sz); x.lineTo(px+sz*.3, py-sz*.3); x.lineTo(px+sz, py); x.lineTo(px+sz*.3, py+sz*.3); x.lineTo(px, py+sz); x.lineTo(px-sz*.3, py+sz*.3); x.lineTo(px-sz, py); x.lineTo(px-sz*.3, py-sz*.3); x.fill(); } }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); return t;
+}
 function buildCharacter(cfg) {
   const root = new THREE.Group(); root.name = cfg.name;
   const skin = cfg.species === 'robot' ? '#cbd5e1' : cfg.skin;
   const limbR = 0.13 * cfg.limb, shoulderW = 0.52 * cfg.shoulder;
   const outfitM = mat(cfg.outfitColor, cfg), skinM = mat(skin, cfg), hairM = mat(cfg.hairColor, cfg, { noEmissive: true });
+  const skinTexC = cfg.skinTex && cfg.skinTex !== 'natural' ? makeSkinTexture(cfg) : null;
+  if (skinTexC) { skinM.map = skinTexC; skinM.bumpMap = skinTexC; skinM.bumpScale = 0.6 * (cfg.skinDetail ?? 0.6); skinM.needsUpdate = true; }
+  const bottomM = mat(cfg.bottomColor || '#334155', cfg);
   const darkM = mat('#1e293b', cfg, { noEmissive: true }), shoeM = mat(cfg.shoeColor, cfg);
   const parts = {};
 
-  const hips = new THREE.Group(); hips.position.y = 1.32; root.add(hips); parts.hips = hips;
+  const hips = new THREE.Group(); hips.name = 'part:hips'; hips.position.y = 1.32; root.add(hips); parts.hips = hips;
   // legs (pivot at hip)
   [['L', -0.2], ['R', 0.2]].forEach(([side, x]) => {
-    const leg = new THREE.Group(); leg.position.set(x, 0, 0); hips.add(leg);
-    const legMesh = mesh(new THREE.CapsuleGeometry(limbR, 0.78, 6, 14), cfg.outfit === 'dress' ? skinM : darkM, 0, -0.58, 0); leg.add(legMesh);
+    const leg = new THREE.Group(); leg.name = 'part:leg' + side; leg.position.set(x, 0, 0); hips.add(leg);
+    const thighM = cfg.bottomStyle === 'pants' ? bottomM : cfg.bottomStyle === 'shorts' ? bottomM : skinM;
+    const shinM = cfg.bottomStyle === 'pants' ? bottomM : skinM;
+    leg.add(mesh(new THREE.CapsuleGeometry(limbR * 1.08, 0.3, 6, 14), thighM, 0, -0.3, 0));
+    leg.add(mesh(new THREE.CapsuleGeometry(limbR, cfg.bottomStyle === 'pants' ? 0.62 : 0.55, 6, 14), shinM, 0, -0.88, 0));
     const shoe = mesh(new THREE.BoxGeometry(0.26, 0.13, 0.46), shoeM, 0, -1.24, 0.08); leg.add(shoe);
     parts['leg' + side] = leg;
   });
   // pelvis + torso
-  hips.add(mesh(new THREE.SphereGeometry(0.36, 24, 18), outfitM, 0, 0.08, 0));
-  const torso = new THREE.Group(); torso.position.y = 0.18; hips.add(torso); parts.torso = torso;
+  hips.add(mesh(new THREE.SphereGeometry(0.36, 24, 18), cfg.bottomStyle === 'none' ? skinM : cfg.bottomStyle === 'skirt' ? bottomM : bottomM, 0, 0.08, 0));
+  if (cfg.bottomStyle === 'skirt') { const sk = new THREE.Group(); sk.position.y = 0.12; const cone = mesh(new THREE.CylinderGeometry(0.38, 0.78, 0.62, 24, 1, true), mat(cfg.bottomColor, cfg, { transparent: true, opacity: 0.96 }), 0, -0.3, 0); cone.material.side = THREE.DoubleSide; sk.add(cone); hips.add(sk); parts.skirt = sk; }
+  if (cfg.belt) { const belt = mesh(new THREE.CylinderGeometry(0.42, 0.44, 0.14, 24), darkM, 0, 0.22, 0); hips.add(belt); hips.add(mesh(new THREE.BoxGeometry(0.2, 0.13, 0.06), mat('#facc15', cfg), 0, 0.22, 0.43)); }
+  const torso = new THREE.Group(); torso.name = 'part:torso'; torso.position.y = 0.18; hips.add(torso); parts.torso = torso;
   let torsoMesh;
   if (cfg.outfit === 'dress') { torsoMesh = mesh(new THREE.CylinderGeometry(0.34, 0.82, 1.25, 28), outfitM, 0, 0.55, 0); }
   else if (cfg.outfit === 'armor') { torsoMesh = mesh(new THREE.BoxGeometry(0.88 * cfg.shoulder, 1.15, 0.55), mat('#94a3b8', cfg), 0, 0.68, 0); }
@@ -95,16 +120,18 @@ function buildCharacter(cfg) {
     const logo = new THREE.Mesh(new THREE.CircleGeometry(0.21, 24), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.6 }));
     logo.position.set(0, 0.72, 0.43); torso.add(logo);
   }
+  if (cfg.cape) { const cp = new THREE.Group(); cp.position.set(0, 1.18, -0.34); const cm = mat(cfg.capeColor || '#dc2626', cfg, { transparent: true, opacity: 0.97 }); cm.side = THREE.DoubleSide; const cloth = mesh(new THREE.BoxGeometry(0.9, 1.55, 0.05), cm, 0, -0.78, 0); cp.add(cloth); torso.add(cp); parts.cape = cp; }
+  if (cfg.jacket) { const jm = mat(cfg.jacketColor || '#111827', cfg); const jl = mesh(new THREE.BoxGeometry(0.3, 1.02, 0.1), jm, -0.3 * cfg.shoulder, 0.62, 0.36); jl.rotation.y = 0.18; torso.add(jl); const jr = mesh(new THREE.BoxGeometry(0.3, 1.02, 0.1), jm, 0.3 * cfg.shoulder, 0.62, 0.36); jr.rotation.y = -0.18; torso.add(jr); torso.add(mesh(new THREE.BoxGeometry(0.78 * cfg.shoulder, 0.9, 0.08), jm, 0, 0.72, -0.36)); }
   // arms (pivot at shoulder)
   [['L', -1], ['R', 1]].forEach(([side, dir]) => {
-    const arm = new THREE.Group(); arm.position.set(dir * shoulderW, 1.12, 0); torso.add(arm);
+    const arm = new THREE.Group(); arm.name = 'part:arm' + side; arm.position.set(dir * shoulderW, 1.12, 0); torso.add(arm);
     arm.add(mesh(new THREE.CapsuleGeometry(limbR * 1.05, 0.72, 6, 14), outfitM, 0, -0.5, 0));
     arm.add(mesh(new THREE.SphereGeometry(limbR * 1.25, 14, 12), skinM, 0, -0.98, 0));
     parts['arm' + side] = arm;
   });
   // neck + head
   torso.add(mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.3, 14), skinM, 0, 1.32, 0));
-  const head = new THREE.Group(); head.position.y = 1.78; torso.add(head); parts.head = head;
+  const head = new THREE.Group(); head.name = 'part:head'; head.position.y = 1.78; torso.add(head); parts.head = head;
   const hs = cfg.headScale;
   if (cfg.species === 'robot') {
     head.add(mesh(new THREE.BoxGeometry(0.98 * hs, 0.88 * hs, 0.9 * hs), mat('#e2e8f0', cfg), 0, 0, 0));
@@ -117,7 +144,9 @@ function buildCharacter(cfg) {
       head.add(mesh(new THREE.SphereGeometry(0.02, 8, 8), mat('#ffffff', cfg, { noEmissive: true }), x * hs + 0.02, 0.09, 0.53 * hs)); });
     head.add(mesh(new THREE.ConeGeometry(0.055, 0.16, 10), skinM, 0, -0.06, 0.52 * hs)).children;
     head.children[head.children.length - 1].rotation.x = Math.PI / 2;
-    [-0.33, 0.33].forEach(x => { const ch = mesh(new THREE.SphereGeometry(0.09, 12, 10), mat('#fb7185', cfg, { noEmissive: true }), x * hs, -0.14, 0.4 * hs); ch.scale.set(1, 0.7, 0.4); head.add(ch); });
+    parts.cheeks = [];
+    [-0.33, 0.33].forEach(x => { const ch = mesh(new THREE.SphereGeometry(0.09, 12, 10), mat('#fb7185', cfg, { noEmissive: true }), x * hs, -0.14, 0.4 * hs); const ck = cfg.cheek ?? 1; ch.scale.set(ck, 0.7 * ck, 0.4); head.add(ch); parts.cheeks.push(ch); });
+    if (cfg.hood) { const hd = mesh(new THREE.SphereGeometry(0.6 * hs, 20, 14, 0, Math.PI * 2, 0, 1.7), outfitM, 0, 0.14 * hs, -0.14 * hs); hd.rotation.x = -0.5; head.add(hd); }
     const mouth = mesh(new THREE.TorusGeometry(0.12, 0.025, 8, 20, Math.PI), mat('#7c2d12', cfg, { noEmissive: true }), 0, -0.18, 0.48 * hs); mouth.rotation.z = Math.PI; head.add(mouth);
   }
   // species ears / extras
@@ -172,6 +201,9 @@ function applyPose(parts, cfg, t) {
     case 'spin': /* handled by turntable via pose flag */ armL.rotation.z = 1.4; armR.rotation.z = -1.4; hips.position.y = 1.34 + Math.abs(Math.sin(t * 4)) * 0.06; break;
     default: hips.position.y = 1.32 + Math.sin(t * 2.2) * 0.035; armL.rotation.x = Math.sin(t * 2.2) * 0.08; armR.rotation.x = -Math.sin(t * 2.2) * 0.08;
   }
+  const wind = cfg.clothWind ?? 1;
+  if (parts.cape) { parts.cape.rotation.x = 0.14 * wind + Math.sin(t * 2.7) * 0.1 * wind + Math.abs(Math.sin(t * 5.2)) * 0.08 * wind; parts.cape.rotation.z = Math.sin(t * 2.2) * 0.05 * wind; }
+  if (parts.skirt) { parts.skirt.rotation.x = Math.sin(t * 3.1) * 0.06 * wind; parts.skirt.rotation.z = Math.sin(t * 2.4) * 0.07 * wind; }
 }
 
 /* ---------------- Studio component ---------------- */
@@ -183,6 +215,7 @@ export default function Character3DStudio({ say, onSendToStage }) {
   const [wireframe, setWireframe] = useState(false);
   const [showGround, setShowGround] = useState(true);
   const [viewLabel, setViewLabel] = useState('¾ View');
+  const [touchLabel, setTouchLabel] = useState('👆 Tap the character — head, torso, arms & legs all react!');
   const stateRef = useRef({ cfg, turntable, wireframe, showGround });
   stateRef.current = { cfg, turntable, wireframe, showGround };
   useEffect(() => localStorage.setItem('lively_char3d', JSON.stringify(cfg)), [cfg]);
@@ -243,8 +276,108 @@ export default function Character3DStudio({ say, onSendToStage }) {
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     el.addEventListener('wheel', e => { e.preventDefault(); orbit.radius = THREE.MathUtils.clamp(orbit.radius + e.deltaY * 0.01, 3.2, 14); }, { passive: false });
 
+    /* ===== TOUCH INTERACTION: particles, emoji bursts, reactions, raycast taps ===== */
+    const raycaster = new THREE.Raycaster();
+    const bursts = [], sprites = [];
+    let reaction = null, popStart = 0, lastStyleKey = '';
+    const softTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const rg = g.createRadialGradient(32, 32, 2, 32, 32, 30); rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+    const emojiCache = new Map();
+    const spawnBurst = (point, colorHex) => {
+      const N = 90, pos = new Float32Array(N * 3), vel = [];
+      for (let i = 0; i < N; i++) { pos.set([point.x, point.y, point.z], i * 3);
+        const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1), sp = 0.8 + Math.random() * 2.2;
+        vel.push([Math.sin(ph) * Math.cos(th) * sp, Math.cos(ph) * sp + 1.2, Math.sin(ph) * Math.sin(th) * sp]); }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const m = new THREE.PointsMaterial({ size: 0.16, map: softTex, color: new THREE.Color(colorHex), transparent: true, depthWrite: false });
+      const pts = new THREE.Points(geo, m); scene.add(pts);
+      bursts.push({ pts, vel, start: performance.now(), life: 950 });
+    };
+    const spawnEmoji = (point, emoji) => {
+      if (!emojiCache.has(emoji)) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.font = '190px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(emoji, 128, 140); emojiCache.set(emoji, new THREE.CanvasTexture(c)); }
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiCache.get(emoji), transparent: true, depthWrite: false }));
+      sp.position.copy(point); sp.scale.set(0.9, 0.9, 1); scene.add(sp);
+      sprites.push({ sp, start: performance.now(), life: 1100 });
+    };
+    const REACT = {
+      poke:  { emoji: '💖', color: '#ec4899', dur: 750,  msg: '💖 Poke! Head squash + heart burst' },
+      tickle:{ emoji: '😆', color: '#facc15', dur: 1200, msg: '😆 Tickle! Giggle wiggle' },
+      hug:   { emoji: '🫶', color: '#fb7185', dur: 1300, msg: '🫶 Hug! Arms wrap in' },
+      hop:   { emoji: '⭐', color: '#22d3ee', dur: 800,  msg: '⭐ Boing! Little hop' },
+      wave:  { emoji: '👋', color: '#a78bfa', dur: 1500, msg: '👋 Wave back!' },
+      spin:  { emoji: '✨', color: '#34d399', dur: 900,  msg: '✨ Spin! 360° twirl' },
+    };
+    function triggerReaction(kind, point) {
+      if (!char || !REACT[kind]) return;
+      const p = point || new THREE.Vector3(0, 2.15 * (stateRef.current.cfg.height || 1), 0.75);
+      reaction = { kind, start: performance.now() };
+      spawnBurst(p, REACT[kind].color); spawnEmoji(p.clone().add(new THREE.Vector3(0, 0.55, 0)), REACT[kind].emoji);
+      setTouchLabel(REACT[kind].msg);
+    }
+    function partAt(e) {
+      const r = mount.getBoundingClientRect();
+      const nd = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      raycaster.setFromCamera(nd, camera);
+      if (!char) return null;
+      const hits = raycaster.intersectObject(char, true);
+      if (!hits.length) return null;
+      let o = hits[0].object;
+      while (o && !(o.name && o.name.startsWith('part:'))) o = o.parent;
+      return { part: o ? o.name.slice(5) : 'torso', point: hits[0].point };
+    }
+    const PART_KIND = { head: 'poke', torso: 'tickle', hips: 'tickle', armL: 'wave', armR: 'wave', legL: 'hop', legR: 'hop', prop: 'spin' };
+    let downInfo = null, lastHoverT = 0, lastHoverPart = '';
+    el.addEventListener('pointerdown', e => { downInfo = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+    el.addEventListener('pointerup', e => {
+      if (!downInfo) return;
+      const moved = Math.hypot(e.clientX - downInfo.x, e.clientY - downInfo.y), dt = performance.now() - downInfo.t; downInfo = null;
+      if (moved < 8 && dt < 400) { const hit = partAt(e); if (hit) triggerReaction(PART_KIND[hit.part] || 'poke', hit.point); }
+    });
+    el.addEventListener('pointermove', e => {
+      if (e.buttons || performance.now() - lastHoverT < 90) return; lastHoverT = performance.now();
+      const hit = partAt(e);
+      el.style.cursor = hit ? 'pointer' : 'grab';
+      const part = hit ? hit.part : '';
+      if (part !== lastHoverPart) { lastHoverPart = part; if (hit) setTouchLabel(`👆 You're touching the ${part} — tap for a reaction!`); }
+    });
+    function updateFx(now) {
+      for (let i = bursts.length - 1; i >= 0; i--) { const b = bursts[i], age = (now - b.start) / 1000;
+        if (age * 1000 > b.life) { scene.remove(b.pts); b.pts.geometry.dispose(); b.pts.material.dispose(); bursts.splice(i, 1); continue; }
+        const pos = b.pts.geometry.attributes.position;
+        for (let j = 0; j < b.vel.length; j++) { b.vel[j][1] -= 3.2 * 0.016; pos.setXYZ(j, pos.getX(j) + b.vel[j][0] * 0.016, pos.getY(j) + b.vel[j][1] * 0.016, pos.getZ(j) + b.vel[j][2] * 0.016); }
+        pos.needsUpdate = true; b.pts.material.opacity = 1 - age * 1000 / b.life; }
+      for (let i = sprites.length - 1; i >= 0; i--) { const s = sprites[i], k = (now - s.start) / s.life;
+        if (k >= 1) { scene.remove(s.sp); s.sp.material.dispose(); sprites.splice(i, 1); continue; }
+        s.sp.position.y += 0.012; const sc = 0.9 + Math.sin(k * Math.PI) * 0.5; s.sp.scale.set(sc, sc, 1); s.sp.material.opacity = 1 - k * k; }
+    }
+    function applyReaction(now) {
+      if (!char || !parts) return;
+      // outfit-change pop + spin
+      let rotY = 0;
+      const styleKey = `${stateRef.current.cfg.outfit}|${stateRef.current.cfg.bottomStyle}|${stateRef.current.cfg.skinTex}|${stateRef.current.cfg.finish}`;
+      if (lastStyleKey && styleKey !== lastStyleKey) popStart = now;
+      lastStyleKey = styleKey;
+      const pk = popStart ? (now - popStart) / 600 : 2;
+      if (pk < 1) { const e = 1 - Math.pow(1 - pk, 3); rotY += e * Math.PI * 2; const sq = Math.sin(pk * Math.PI) * 0.1; char.scale.set(stateRef.current.cfg.height * (1 + sq), stateRef.current.cfg.height * (1 - sq), stateRef.current.cfg.height * (1 + sq)); }
+      else char.scale.setScalar(stateRef.current.cfg.height);
+      if (reaction) {
+        const R = REACT[reaction.kind], el2 = now - reaction.start, k = el2 / R.dur;
+        if (k >= 1) { reaction = null; if (parts.head) parts.head.scale.set(1, 1, 1); if (parts.cheeks) parts.cheeks.forEach(c => { const base = stateRef.current.cfg.cheek ?? 1; c.scale.set(base, 0.7 * base, 0.4); }); }
+        else {
+          const env = Math.sin(Math.PI * Math.min(1, k));
+          if (reaction.kind === 'poke' && parts.head) { parts.head.scale.set(1 + env * 0.16, 1 - env * 0.22, 1 + env * 0.16); if (parts.cheeks) parts.cheeks.forEach(c => { const b = (stateRef.current.cfg.cheek ?? 1) * (1 + env * 0.9); c.scale.set(b, 0.7 * b, 0.4); }); }
+          if (reaction.kind === 'tickle') { parts.torso.rotation.z = Math.sin(el2 * 0.045) * 0.09 * (1 - k); parts.hips.position.y += Math.abs(Math.sin(el2 * 0.03)) * 0.07 * (1 - k); }
+          if (reaction.kind === 'hug') { parts.armL.rotation.z += env * 1.75; parts.armR.rotation.z -= env * 1.75; parts.head.rotation.z += env * 0.16; }
+          if (reaction.kind === 'hop') parts.hips.position.y += Math.sin(Math.PI * k) * 0.5;
+          if (reaction.kind === 'wave') parts.armR.rotation.z = -2.5 + Math.sin(el2 * 0.012) * 0.55;
+          if (reaction.kind === 'spin') rotY += (1 - Math.pow(1 - k, 3)) * Math.PI * 2;
+        }
+      }
+      char.rotation.y = rotY;
+    }
+
     apiRef.current = {
       setView(theta, phi, label) { orbit.theta = theta; orbit.phi = phi; setViewLabel(label); },
+      triggerReaction(kind) { triggerReaction(kind); },
       capturePNG() { renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png'); },
       captureTurnaround() {
         const saved = orbit.theta; const tiles = [];
@@ -279,6 +412,7 @@ export default function Character3DStudio({ say, onSendToStage }) {
       }
       if ((st.turntable || st.cfg.pose === 'spin') && !dragging) orbit.theta += dt * (st.cfg.pose === 'spin' ? 1.6 : 0.55);
       if (parts) applyPose(parts, st.cfg, now / 1000);
+      applyReaction(now); updateFx(now);
       setCam(); renderer.render(scene, camera);
     };
     raf = requestAnimationFrame(loop);
@@ -304,7 +438,7 @@ export default function Character3DStudio({ say, onSendToStage }) {
           <div ref={mountRef} style={{ position: 'absolute', inset: 0 }} />
           <div style={{ position: 'absolute', top: 12, left: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <span className="chip" style={{ background: 'rgba(0,0,0,.55)' }}>🧭 {viewLabel}</span>
-            <span className="chip" style={{ background: 'rgba(0,0,0,.55)' }}>🖱 Drag to orbit 360° · scroll to zoom · pinch on touch</span>
+            <span className="chip" style={{ background: 'rgba(0,0,0,.55)' }}>🖱 Drag to orbit 360° · scroll to zoom · pinch on touch</span><span className="chip" style={{ background: 'rgba(236,72,153,.75)', color: '#fff' }}>{touchLabel}</span>
           </div>
           <div style={{ position: 'absolute', bottom: 12, left: 12, display: 'flex', gap: 7, flexWrap: 'wrap' }}>
             {[['Front', 0, 1.2], ['¾ View', 0.65, 1.12], ['Side', Math.PI / 2, 1.2], ['Back', Math.PI, 1.2], ['Top', 0.4, 0.35], ['Hero Low', 0.5, 1.45]].map(([l, th, ph]) => <button key={l} className="btn sm" onClick={() => apiRef.current.setView?.(th, ph, l)}>{l}</button>)}
@@ -317,6 +451,9 @@ export default function Character3DStudio({ say, onSendToStage }) {
           <button className="btn primary" onClick={doTurnaround}>🔄 Turnaround Sheet</button>
           <button className="btn lime" onClick={doGLB}>🧊 Export GLB</button>
           <button className="btn" onClick={sendToStage}>🎬 Send render to Live Stage</button>
+        </div>
+        <div className="row" style={{ marginTop: 10, justifyContent: 'center' }}><span className="small muted">👆 Touch test:</span>
+          {['poke', 'tickle', 'hug', 'hop', 'wave', 'spin'].map(k => <button key={k} className="btn sm" onClick={() => apiRef.current.triggerReaction?.(k)}>{k === 'poke' ? '💖' : k === 'tickle' ? '😆' : k === 'hug' ? '🫶' : k === 'hop' ? '⭐' : k === 'wave' ? '👋' : '✨'} {k}</button>)}
         </div>
         <div className="card" style={{ marginTop: 16 }}><h3>🧍 Saved 3D cast</h3><div className="sub">Click to load a saved character.</div>
           {cast.length === 0 ? <p className="muted small">None yet — customise Nova-3D and hit “Save to 3D cast”.</p> :
@@ -341,6 +478,16 @@ export default function Character3DStudio({ say, onSendToStage }) {
         <div className="field"><label>Hair colour</label><div className="swatches">{SWATCHES.hair.map(c => <button key={c} className={`sw ${cfg.hairColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ hairColor: c })} />)}<input type="color" className="sw" value={cfg.hairColor} onChange={e => set({ hairColor: e.target.value })} /></div></div>
         <div className="field"><label>Outfit colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${cfg.outfitColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ outfitColor: c })} />)}<input type="color" className="sw" value={cfg.outfitColor} onChange={e => set({ outfitColor: e.target.value })} /></div></div>
         <div className="field"><label>Shoe colour</label><div className="swatches">{SWATCHES.hair.map(c => <button key={c} className={`sw ${cfg.shoeColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ shoeColor: c })} />)}<input type="color" className="sw" value={cfg.shoeColor} onChange={e => set({ shoeColor: e.target.value })} /></div></div>
+        <Seg label="Skin texture" val={cfg.skinTex} opts={['natural', 'freckles', 'scales', 'stripes', 'panels', 'glitter']} on={v => set({ skinTex: v })} />
+        <Slider label="Skin detail" k="skinDetail" mn={0} mx={1} />
+        <Slider label="Blush amount" k="cheek" mn={0} mx={2.2} />
+        <Seg label="Bottoms (clothes)" val={cfg.bottomStyle} opts={['pants', 'shorts', 'skirt', 'none']} on={v => set({ bottomStyle: v })} />
+        {[['Layered jacket', 'jacket'], ['Hood up', 'hood'], ['Belt', 'belt'], ['Flowing cape', 'cape']].map(([l, k]) =>
+          <div className="toggle-row" key={k}><span className="small"><b>{l}</b></span><button className={`switch ${cfg[k] ? 'on' : ''}`} onClick={() => set({ [k]: !cfg[k] })} /></div>)}
+        <Slider label="Cloth wind" k="clothWind" mn={0} mx={2.2} u="" />
+        <div className="field"><label>Bottoms colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${cfg.bottomColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ bottomColor: c })} />)}<input type="color" className="sw" value={cfg.bottomColor} onChange={e => set({ bottomColor: e.target.value })} /></div></div>
+        <div className="field"><label>Jacket colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${cfg.jacketColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ jacketColor: c })} />)}<input type="color" className="sw" value={cfg.jacketColor} onChange={e => set({ jacketColor: e.target.value })} /></div></div>
+        <div className="field"><label>Cape colour</label><div className="swatches">{['#dc2626', '#7c3aed', '#2563eb', '#111827', '#ec4899', '#f59e0b'].map(c => <button key={c} className={`sw ${cfg.capeColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ capeColor: c })} />)}<input type="color" className="sw" value={cfg.capeColor} onChange={e => set({ capeColor: e.target.value })} /></div></div>
         <div className="field"><label>Backdrop</label><div className="swatches">{['#171736', '#0b1026', '#2b1030', '#052e16', '#3b1d0a', '#101a3a', '#450a0a', '#f8fafc'].map(c => <button key={c} className={`sw ${cfg.backdrop === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ backdrop: c })} />)}<input type="color" className="sw" value={cfg.backdrop} onChange={e => set({ backdrop: e.target.value })} /></div></div>
         {[['Turntable auto-rotate', turntable, setTurntable], ['Wireframe X-ray', wireframe, setWireframe], ['Studio floor', showGround, setShowGround]].map(([l, v, fn]) =>
           <div className="toggle-row" key={l}><span className="small"><b>{l}</b></span><button className={`switch ${v ? 'on' : ''}`} onClick={() => fn(!v)} /></div>)}

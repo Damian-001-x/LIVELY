@@ -4,7 +4,8 @@ export const CHAR_DEFAULT = {
   name: 'Nova', species: 'human', skin: '#f2c49b', hairStyle: 'spiky', hairColor: '#22d3ee',
   eyeStyle: 'sparkle', eyeColor: '#1e293b', expression: 'happy', outfit: 'hoodie', outfitColor: '#7c3aed',
   accessory: 'headphones', prop: 'mic', pose: 'wave', bg: 'sunset', headScale: 1, earSize: 1,
-  cheekColor: '#fb7185', shoeColor: '#facc15', transparentBg: false, outline: '#0f172a'
+  cheekColor: '#fb7185', shoeColor: '#facc15', transparentBg: false, outline: '#0f172a',
+  skinTex: 'natural', bottomStyle: 'pants', bottomColor: '#334155', jacket: false, jacketColor: '#111827', cape: false, capeColor: '#dc2626', clothWind: 1
 };
 
 export const SWATCHES = {
@@ -94,10 +95,13 @@ export function CharacterSVG({ cfg, animated = true, uid = 'c' }) {
       {bg && <g><rect width="400" height="520" rx="28" fill={`url(#${gid})`}/><rect width="400" height="520" rx="28" fill={`url(#${gid}-glow)`}/>
         <circle cx="52" cy="70" r="5" fill="#fff" opacity=".7"/><circle cx="344" cy="110" r="4" fill="#fff" opacity=".6"/><circle cx="70" cy="330" r="3.5" fill="#fff" opacity=".5"/><circle cx="330" cy="390" r="5" fill="#fff" opacity=".45"/><path d="M40 440 Q200 380 360 440" stroke="#fff" strokeWidth="3" fill="none" opacity=".25"/></g>}
       <g className={animated ? `char-anim pose-${c.pose}` : ''}>
+        {c.cape && <path d="M138 250 Q96 330 108 470 Q150 500 176 452 Q168 340 172 268Z" fill={c.capeColor} className="cape-sway" style={{ animationDuration: `${2.2 / Math.max(0.2, c.clothWind || 1)}s` }}/>}
         {/* legs / shoes */}
         <g>
-          <rect x="162" y="410" width="30" height="62" rx="13" fill={isRobot ? '#94a3b8' : '#334155'}/>
-          <rect x="208" y="410" width="30" height="62" rx="13" fill={isRobot ? '#94a3b8' : '#334155'}/>
+          <rect x="162" y="410" width="30" height="62" rx="13" fill={isRobot ? '#94a3b8' : (c.bottomStyle === 'none' ? skin : c.bottomColor)}/>
+          <rect x="208" y="410" width="30" height="62" rx="13" fill={isRobot ? '#94a3b8' : (c.bottomStyle === 'none' ? skin : c.bottomColor)}/>
+          {c.bottomStyle === 'skirt' && <path d="M140 392 Q200 372 260 392 L286 462 Q200 484 114 462Z" fill={c.bottomColor} className="cloth-sway" style={{ animationDuration: `${2.6 / Math.max(0.2, c.clothWind || 1)}s` }}/>}
+          {c.bottomStyle === 'shorts' && <g fill={c.bottomColor}><rect x="158" y="404" width="38" height="34" rx="10"/><rect x="204" y="404" width="38" height="34" rx="10"/></g>}
           <ellipse cx="172" cy="480" rx="30" ry="13" fill={c.shoeColor} stroke="rgba(0,0,0,.2)"/>
           <ellipse cx="228" cy="480" rx="30" ry="13" fill={c.shoeColor} stroke="rgba(0,0,0,.2)"/>
         </g>
@@ -119,6 +123,7 @@ export function CharacterSVG({ cfg, animated = true, uid = 'c' }) {
             <circle cx="200" cy="312" r="16" fill="#fff" opacity=".92"/><path d="M200 300l4 9 10 1-8 6 2 10-8-6-8 6 2-10-8-6 10-1Z" fill="#f59e0b"/>
           </g>}
         </g>
+{c.jacket && <g><path d="M146 254 L196 248 L198 424 L150 420Z" fill={c.jacketColor}/><path d="M254 254 L204 248 L202 424 L250 420Z" fill={c.jacketColor}/><rect x="196" y="300" width="8" height="124" fill="rgba(255,255,255,.25)"/><path d="M158 262 L196 300 L188 340 L152 300Z" fill="rgba(255,255,255,.18)"/></g>}
         {/* arms */}
         <g className={armClass} style={{ transformOrigin: '262px 272px' }}>
           <path d="M256 268 Q302 292 296 340" stroke={skin} strokeWidth="26" fill="none" strokeLinecap="round"/>
@@ -143,6 +148,10 @@ export function CharacterSVG({ cfg, animated = true, uid = 'c' }) {
               <path d="M200 178 q7 14 0 22" stroke="rgba(146,64,14,.5)" strokeWidth="4" fill="none" strokeLinecap="round"/>
               <Eyes style={c.eyeStyle} color={c.eyeColor} exp={c.expression}/>
               <Mouth exp={c.expression}/>
+              {c.skinTex === 'freckles' && <g fill="#92400e" opacity=".75">{[[168,192],[182,198],[196,194],[212,198],[226,192],[176,204],[220,204]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r="3.2"/>)}</g>}
+              {c.skinTex === 'stripes' && <g stroke="#92400e" strokeWidth="4" strokeLinecap="round" opacity=".55"><path d="M128 196 l22 4 M130 212 l20 2 M272 196 l-22 4 M270 212 l-20 2"/></g>}
+              {c.skinTex === 'scales' && <g fill="none" stroke="#0f766e" strokeWidth="3" opacity=".5"><path d="M150 128 q10 10 20 0 q10 10 20 0 q10 10 20 0"/><path d="M205 122 q10 10 20 0 q10 10 20 0"/></g>}
+              {c.skinTex === 'glitter' && <g fill="#facc15">{[[150,140],[188,118],[232,132],[258,158],[168,216],[238,210]].map(([x,y],i)=><path key={i} d={`M${x} ${y-7} l2 5 5 2 -5 2 -2 5 -2-5 -5-2 5-2Z`}/>)}</g>}
             </g>}
           {!['bob','long','twin'].includes(c.hairStyle) && !isRobot && <Hair style={c.hairStyle} color={c.hairColor}/>}
           {isRobot && c.hairStyle === 'mohawk' && <Hair style="mohawk" color={c.hairColor}/>}
@@ -178,6 +187,9 @@ export function randomCharacter(base = {}) {
     expression: pick(['happy','grin','cool','surprised','love']), outfit: pick(['hoodie','jersey','suit','dress','armor','spacesuit']),
     outfitColor: pick(SWATCHES.outfit), accessory: pick(['none','glasses','sunglasses','headphones','cap','crown','bow','antenna']),
     prop: pick(['none','mic','gamepad','camera','star','sword','skateboard']), pose: pick(POSES), bg: pick(BG_KEYS.filter(k=>k!=='none')),
-    shoeColor: pick(SWATCHES.hair), cheekColor: pick(['#fb7185','#f472b6','#facc15','#fdba74'])
+    shoeColor: pick(SWATCHES.hair), cheekColor: pick(['#fb7185','#f472b6','#facc15','#fdba74']),
+    skinTex: pick(['natural','natural','freckles','stripes','scales','glitter']),
+    bottomStyle: pick(['pants','shorts','skirt','none']), bottomColor: pick(SWATCHES.outfit),
+    jacket: Math.random() > 0.6, jacketColor: pick(SWATCHES.outfit), cape: Math.random() > 0.78, capeColor: pick(['#dc2626','#7c3aed','#2563eb','#111827']), clothWind: +(0.4 + Math.random() * 1.4).toFixed(1)
   };
 }

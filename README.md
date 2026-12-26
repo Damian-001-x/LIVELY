@@ -33,6 +33,13 @@ and an **admin console** — production-ready on Vercel + Supabase.
 - **Character 3D 360°** (`src/engine/Character3D.jsx`, Three.js): drag-orbit / pinch / scroll in a real-time 3D viewport with turntable, camera presets (Front · ¾ · Side · Back · Top · Hero Low), procedural characters (6 species, proportions — height/head/shoulders/limbs, hair, outfits incl. armour & spacesuit, accessories, hand props), material finishes (matte/glossy/metallic/neon/clay), 4 lighting rigs, animated 3D poses. Exports: **PNG snapshot, 360° turnaround sheet, GLB model**, and “Send render to Live Stage”.
 - **Photoshop Pro** (`src/engine/PhotoEditor.jsx`): layered canvas editor (1200×900) — image/paint/text/shape layers with visibility, reorder, duplicate, opacity & 9 blend modes; brush & eraser with size/opacity/colour, eyedropper, move tool, rectangular selection (fill/clear), crop, zoom, undo/redo history, document grade, canvas colour; export **PNG/JPEG**, save/load project JSON, send composition to the Live Stage. Auto-saves locally.
 
+
+## 🆕 v3.0 — Skin, Touch, Clothes & Interactive Animation
+- **Skin system (3D + 2D):** procedural canvas skin textures — natural, freckles, scales, stripes, robot panels, glitter — with detail intensity, bump mapping (3D) and a blush-amount control.
+- **Wardrobe system:** interchangeable bottoms (pants / shorts / skirt / none) with segmented 3D legs, layered jacket, hood, belt with buckle and a flowing cape — each with its own colour. **Cloth wind** slider drives cape/skirt sway physics-style animation (CSS in 2D, rigged groups in 3D).
+- **Touch interaction:** in 3D, tap directly on the character parts (raycast hit-testing) — head = 💖 poke with squash + blush flare, arms = 👋 wave, legs = ⭐ hop, torso = 😆 tickle wiggle, prop = ✨ 360° spin — with particle bursts and floating emoji sprites. Hovering a body part highlights it in the touch readout. Buttons trigger the same reactions on demand. The 2D stage reacts to clicks with expression/pose swaps + rising hearts.
+- **Interaction animation:** changing outfit/skin/finish triggers a squash-and-twirl “pop” on the 3D character; reactions layer over the base pose animation.
+
 ## 🚀 Run locally
 ```bash
 npm install
