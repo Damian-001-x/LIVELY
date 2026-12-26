@@ -172,3 +172,16 @@ td{padding:10px;border-bottom:1px solid #1b1c38;vertical-align:middle}
 @keyframes stPixel{0%{transform:translateY(0)}50%{transform:translateY(-9px)}100%{transform:translateY(0)}}
 .anim-watercolor{animation:stWater 6s ease-in-out infinite alternate}
 @keyframes stWater{from{transform:scale(1) rotate(-.3deg)}to{transform:scale(1.02) rotate(.3deg)}}
+
+/* ---- Photoshop Pro ---- */
+.ps-tools{display:flex;flex-direction:column;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:8px;flex:0 0 auto}
+.ps-tools button{width:44px;height:44px;border-radius:11px;border:1px solid transparent;background:#171832;color:#fff;font-size:18px;font-weight:800}
+.ps-tools button:hover{background:#23244a}
+.ps-tools button.on{background:linear-gradient(135deg,var(--violet),var(--pink));border-color:transparent}
+.ps-canvas-wrap{flex:1;min-width:0;overflow:auto;border:1px solid var(--line);border-radius:16px;padding:16px;background:repeating-conic-gradient(#191a36 0 25%,#12132a 0 50%) 0 0/22px 22px;max-height:760px}
+.ps-canvas-wrap canvas{display:block;margin:0 auto;height:auto;border-radius:4px;box-shadow:0 18px 50px rgba(0,0,0,.55);touch-action:none}
+.ps-layer{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;margin-bottom:7px;background:#12132c;cursor:pointer}
+.ps-layer:hover{border-color:#3b3c78}
+.ps-layer.sel{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink);background:#1d1433}
+.ps-thumb{width:42px;height:42px;flex:0 0 42px;border-radius:9px;background:#0b0c1d;border:1px solid var(--line);display:grid;place-items:center;font-weight:900;overflow:hidden;position:relative;font-size:15px}
+.ps-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

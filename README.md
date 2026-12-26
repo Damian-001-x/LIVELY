@@ -5,7 +5,7 @@ record-and-export, a procedural **live character generator** (animated, fully cu
 a photo lab, 14 animation styles, an on-device **AI Director**, projects, media library,
 and an **admin console** — production-ready on Vercel + Supabase.
 
-![stack](https://img.shields.io/badge/React-18-61dafb) ![Vite](https://img.shields.io/badge/Vite-5-646cff) ![Supabase](https://img.shields.io/badge/Supabase-ready-3ecf8e)
+![stack](https://img.shields.io/badge/React-18-61dafb) ![Three.js](https://img.shields.io/badge/Three.js-3D-black) ![Vite](https://img.shields.io/badge/Vite-5-646cff) ![Supabase](https://img.shields.io/badge/Supabase-ready-3ecf8e)
 
 ## ✨ Features (all functional, no mock buttons)
 - **Live Studio** — upload video/photo, multi-clip timeline (video/title/cast tracks), playhead,
@@ -28,6 +28,11 @@ and an **admin console** — production-ready on Vercel + Supabase.
   feature flags (incl. maintenance mode), audit trail.
 - **Auth (demo-local)** — sign-in modal stores a local profile; upgrade path to Supabase Auth is wired in Settings.
 
+
+## 🆕 v2.0 — 360° 3D Character Creator + Photoshop Pro
+- **Character 3D 360°** (`src/engine/Character3D.jsx`, Three.js): drag-orbit / pinch / scroll in a real-time 3D viewport with turntable, camera presets (Front · ¾ · Side · Back · Top · Hero Low), procedural characters (6 species, proportions — height/head/shoulders/limbs, hair, outfits incl. armour & spacesuit, accessories, hand props), material finishes (matte/glossy/metallic/neon/clay), 4 lighting rigs, animated 3D poses. Exports: **PNG snapshot, 360° turnaround sheet, GLB model**, and “Send render to Live Stage”.
+- **Photoshop Pro** (`src/engine/PhotoEditor.jsx`): layered canvas editor (1200×900) — image/paint/text/shape layers with visibility, reorder, duplicate, opacity & 9 blend modes; brush & eraser with size/opacity/colour, eyedropper, move tool, rectangular selection (fill/clear), crop, zoom, undo/redo history, document grade, canvas colour; export **PNG/JPEG**, save/load project JSON, send composition to the Live Stage. Auto-saves locally.
+
 ## 🚀 Run locally
 ```bash
 npm install
@@ -49,6 +54,8 @@ npm run build      # production build → dist/
 src/App.jsx                  — studio shell: editor, photo lab, AI, library, projects, admin, settings
 src/engine/Character.jsx     — procedural animated character engine (SVG) + presets/randomiser
 src/engine/aiDirector.js     — brief parser → scene/script/captions + animation style library
+src/engine/Character3D.jsx   — Three.js 360° character creator (orbit, materials, lighting, GLB/turnaround export)
+src/engine/PhotoEditor.jsx   — Photoshop-grade layered editor (brushes, blends, selection, crop, export)
 src/styles.css               — design system + pose & stage keyframes
 supabase/schema.sql          — database schema (projects, characters, profiles, renders, audit)
 ```
