@@ -8,97 +8,99 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
-import { SWATCHES } from './Character.jsx';
+import { SWATCHES } from './Character2D.jsx';
+
+/* ============================================================
+   LIVELY v7 — Character3D Pro Studio (written from scratch)
+   Ultra-realism PBR pipeline · pro editor (outliner, gizmo,
+   rig, sculpt, materials, keyframe timeline) · cinematic FX ·
+   spring physics · garment tear · touch reactions · exports.
+   ============================================================ */
 
 export const CHAR3D_DEFAULT = {
   name: 'Nova-3D', species: 'human', skin: '#f2c49b', hairStyle: 'spiky', hairColor: '#22d3ee',
-  outfit: 'hoodie', outfitColor: '#7c3aed', shoeColor: '#facc15', accessory: 'headphones', prop: 'mic',
-  pose: 'wave', height: 1, headScale: 1, shoulder: 1, limb: 1, finish: 'matte', light: 'studio', backdrop: '#171736',
+  outfit: 'hoodie', outfitColor: '#7c3aed', shoeColor: '#facc15',
+  accessory: 'headphones', prop: 'mic', pose: 'wave',
+  height: 1, headScale: 1, shoulder: 1, limb: 1, belly: 1, chest: 1,
+  finish: 'matte', light: 'studio', backdrop: '#171736',
   skinTex: 'natural', skinDetail: 0.6, cheek: 1,
-  bottomStyle: 'pants', bottomColor: '#334155', jacket: false, jacketColor: '#111827', hood: false, belt: false, cape: false, capeColor: '#dc2626', clothWind: 1,
-  quality: 'balanced', envMap: true, physics: 'natural', jiggle: 1, bounce: 1, tearMode: false,
+  bottomStyle: 'pants', bottomColor: '#334155',
+  jacket: false, jacketColor: '#111827', hood: false, belt: true, cape: false, capeColor: '#dc2626', clothWind: 1,
   sleeveStyle: 'long', collar: 'crew', shoeStyle: 'sneakers', pattern: 'solid', gloves: false,
   acc: [], metal: 'gold', scarfColor: '#dc2626', bagColor: '#92400e',
-  belly: 1, chest: 1, rig: { headTilt: 0, headTurn: 0, armL: 0, armR: 0, legSpread: 0, spineBend: 0, crouch: 0 },
-  camFov: 50, bloom: 0, dof: false, partMats: {}
+  quality: 'balanced', envMap: true, exposure: 1.1,
+  physics: 'natural', jiggle: 1, bounce: 1, tearMode: false,
+  rig: { headTilt: 0, headTurn: 0, armL: 0, armR: 0, legSpread: 0, spineBend: 0, crouch: 0 },
+  camFov: 50, bloom: 0, dof: false, partMats: {},
 };
+
+export const CHAR3D_PRESETS = [
+  { ...CHAR3D_DEFAULT, name: 'Nova-3D', species: 'human', hairStyle: 'spiky', hairColor: '#22d3ee', outfit: 'hoodie', outfitColor: '#7c3aed', accessory: 'headphones', prop: 'mic', pose: 'wave', skinTex: 'glitter', acc: ['necklace', 'earrings', 'watch'], metal: 'gold', jacket: true, jacketColor: '#111827', belt: true, shoeColor: '#facc15' },
+  { ...CHAR3D_DEFAULT, name: 'Pixel-3D', species: 'robot', skin: '#cbd5e1', hairStyle: 'mohawk', hairColor: '#f472b6', outfit: 'armor', outfitColor: '#94a3b8', accessory: 'antenna', prop: 'gamepad', pose: 'dance', finish: 'metallic', shoeColor: '#22d3ee', bottomStyle: 'pants', bottomColor: '#475569' },
+  { ...CHAR3D_DEFAULT, name: 'Mochi-3D', species: 'creature', skin: '#fbcfe8', hairStyle: 'bun', hairColor: '#a78bfa', outfit: 'dress', outfitColor: '#ec4899', accessory: 'bow', prop: 'star', pose: 'jump', headScale: 1.3, shoeColor: '#f472b6', bottomStyle: 'skirt', bottomColor: '#f472b6', shoeStyle: 'heels', pattern: 'stars' },
+  { ...CHAR3D_DEFAULT, name: 'Kai-3D', species: 'human', hairStyle: 'caphair', hairColor: '#111827', outfit: 'jersey', outfitColor: '#16a34a', accessory: 'cap', prop: 'skateboard', pose: 'run', headScale: 0.95, shoeColor: '#ef4444', bottomStyle: 'shorts', bottomColor: '#f8fafc', shoeStyle: 'sneakers', pattern: 'stripes', sleeveStyle: 'short', acc: ['watch', 'bag'], bagColor: '#dc2626' },
+  { ...CHAR3D_DEFAULT, name: 'Zara-3D', species: 'alien', skin: '#a5f3fc', hairStyle: 'twin', hairColor: '#38bdf8', outfit: 'spacesuit', outfitColor: '#f8fafc', accessory: 'glasses', prop: 'sword', pose: 'hero', headScale: 1.15, shoeColor: '#22d3ee', skinTex: 'scales', skinDetail: 0.8 },
+  { ...CHAR3D_DEFAULT, name: 'Finn-3D', species: 'fox', skin: '#fb923c', hairStyle: 'bald', hairColor: '#fb923c', outfit: 'hoodie', outfitColor: '#2563eb', accessory: 'sunglasses', prop: 'camera', pose: 'talk', shoeColor: '#f8fafc', bottomStyle: 'pants', bottomColor: '#1e3a8a', acc: ['scarf'], scarfColor: '#facc15', metal: 'silver' },
+];
+
+export const WARDROBE_SETS = [
+  { name: '👑 Royal Elite', patch: { outfit: 'armor', outfitColor: '#64748b', accessory: 'crown', acc: ['necklace', 'earrings'], cape: true, capeColor: '#7c2d12', belt: true, metal: 'gold', bottomStyle: 'pants', bottomColor: '#1e293b', shoeStyle: 'boots', shoeColor: '#78350f', collar: 'crew', sleeveStyle: 'long', pattern: 'solid', gloves: true } },
+  { name: '👜 Street Luxe', patch: { outfit: 'hoodie', outfitColor: '#111827', accessory: 'cap', acc: ['headphones', 'sunglasses', 'watch', 'bag', 'necklace'], jacket: false, bottomStyle: 'pants', bottomColor: '#2563eb', shoeStyle: 'sneakers', shoeColor: '#f8fafc', metal: 'silver', pattern: 'solid', sleeveStyle: 'long', bagColor: '#111827', gloves: false, hood: false } },
+  { name: '💎 Gala Elite', patch: { outfit: 'dress', outfitColor: '#7c3aed', accessory: 'bow', acc: ['earrings', 'necklace', 'scarf'], scarfColor: '#facc15', metal: 'gold', bottomStyle: 'skirt', bottomColor: '#7c3aed', shoeStyle: 'heels', shoeColor: '#dc2626', pattern: 'stars', sleeveStyle: 'none', collar: 'none', gloves: false } },
+  { name: '🏆 Sport Elite', patch: { outfit: 'jersey', outfitColor: '#16a34a', accessory: 'cap', acc: ['watch', 'bag'], bottomStyle: 'shorts', bottomColor: '#f8fafc', shoeStyle: 'sneakers', shoeColor: '#ef4444', metal: 'silver', sleeveStyle: 'short', pattern: 'stripes', bagColor: '#dc2626', gloves: false } },
+  { name: '🥷 Ninja Luxe', patch: { outfit: 'hoodie', outfitColor: '#0f172a', accessory: 'none', acc: ['scarf', 'bag'], scarfColor: '#111827', hood: true, belt: true, metal: 'silver', bottomStyle: 'pants', bottomColor: '#0f172a', shoeStyle: 'boots', shoeColor: '#111827', sleeveStyle: 'long', collar: 'turtleneck', pattern: 'solid', gloves: true, bagColor: '#111827', jacket: true, jacketColor: '#0f172a' } },
+];
+
+export const POSES = ['idle', 'wave', 'dance', 'run', 'jump', 'hero', 'talk', 'sleep', 'spin'];
 export const NODE_DEFS = [
   ['root', 'Character Root', '🧍'], ['head', 'Head', '◉'], ['torso', 'Torso', '⬍'], ['hips', 'Hips', '⬌'],
   ['armL', 'Arm · Left', '╲'], ['armR', 'Arm · Right', '╱'], ['legL', 'Leg · Left', '╲'], ['legR', 'Leg · Right', '╱'],
   ['jacket', 'Layered Jacket', '🧥'], ['cape', 'Cape', '🦸'], ['skirt', 'Skirt', '👗'], ['belt', 'Belt', '▭'],
   ['scarf', 'Scarf', '🧣'], ['bag', 'Bag', '👜'], ['lighting', 'Lighting Rig', '💡'],
 ];
-export const CHAR3D_PRESETS = [
-  { ...CHAR3D_DEFAULT, name: 'Nova-3D', species: 'human', hairStyle: 'spiky', outfit: 'hoodie', outfitColor: '#7c3aed', accessory: 'headphones', prop: 'mic', pose: 'wave', finish: 'matte', light: 'neon', backdrop: '#0b1026', skinTex: 'glitter', acc: ['necklace', 'earrings', 'watch'], metal: 'gold', jacket: true, jacketColor: '#111827', cape: true, capeColor: '#7c3aed', belt: true, bottomStyle: 'pants', bottomColor: '#1e3a8a', clothWind: 1.2, quality: 'ultra', physics: 'cartoon', jiggle: 1.4, bounce: 1.3 },
-  { ...CHAR3D_DEFAULT, name: 'Pixel-3D', species: 'robot', skin: '#dbeafe', hairStyle: 'mohawk', hairColor: '#f472b6', outfit: 'armor', outfitColor: '#94a3b8', accessory: 'antenna', prop: 'gamepad', pose: 'dance', finish: 'metallic', light: 'neon', backdrop: '#020617' },
-  { ...CHAR3D_DEFAULT, name: 'Mochi-3D', species: 'creature', skin: '#fbcfe8', hairStyle: 'bun', hairColor: '#a78bfa', outfit: 'dress', outfitColor: '#ec4899', accessory: 'bow', prop: 'star', pose: 'jump', headScale: 1.25, finish: 'clay', light: 'studio', backdrop: '#2b1030' },
-  { ...CHAR3D_DEFAULT, name: 'Kai-3D', species: 'chibi', skin: '#8d5524', hairStyle: 'caphair', hairColor: '#111827', outfit: 'jersey', outfitColor: '#16a34a', accessory: 'cap', prop: 'skateboard', pose: 'run', headScale: 1.3, limb: 0.85, finish: 'glossy', light: 'sunset', backdrop: '#3b1d0a' },
-  { ...CHAR3D_DEFAULT, name: 'Zara-3D', species: 'alien', skin: '#a5f3fc', hairStyle: 'twin', hairColor: '#38bdf8', outfit: 'spacesuit', outfitColor: '#f8fafc', accessory: 'glasses', prop: 'sword', pose: 'hero', finish: 'glossy', light: 'studio', backdrop: '#101a3a' },
-  { ...CHAR3D_DEFAULT, name: 'Finn-3D', species: 'fox', skin: '#fb923c', hairStyle: 'bald', hairColor: '#fb923c', outfit: 'hoodie', outfitColor: '#2563eb', accessory: 'sunglasses', prop: 'camera', pose: 'talk', finish: 'neon', light: 'sunset', backdrop: '#052e16', skinTex: 'stripes', bottomStyle: 'shorts', bottomColor: '#f97316', hood: true, quality: 'ultra', physics: 'jelly', jiggle: 1.8, bounce: 1.5 },
-];
-export const WARDROBE_SETS = [
-  { name: '👑 Royal Elite', patch: { outfit: 'armor', outfitColor: '#64748b', accessory: 'crown', acc: ['necklace', 'earrings'], cape: true, capeColor: '#7c2d12', belt: true, metal: 'gold', bottomStyle: 'pants', bottomColor: '#1e293b', shoeStyle: 'boots', shoeColor: '#78350f', collar: 'crew', sleeveStyle: 'long', pattern: 'solid', gloves: true } },
-  { name: '👜 Street Luxe', patch: { outfit: 'hoodie', outfitColor: '#111827', accessory: 'cap', acc: ['headphones', 'sunglasses', 'watch', 'bag', 'necklace'], jacket: false, bottomStyle: 'pants', bottomColor: '#2563eb', shoeStyle: 'sneakers', shoeColor: '#f8fafc', metal: 'silver', pattern: 'solid', sleeveStyle: 'long', bagColor: '#111827', gloves: false } },
-  { name: '💎 Gala Elite', patch: { outfit: 'dress', outfitColor: '#7c3aed', accessory: 'bow', acc: ['earrings', 'necklace', 'scarf'], scarfColor: '#facc15', metal: 'gold', bottomStyle: 'skirt', bottomColor: '#7c3aed', shoeStyle: 'heels', shoeColor: '#dc2626', pattern: 'stars', sleeveStyle: 'none', collar: 'none', gloves: false } },
-  { name: '🏆 Sport Elite', patch: { outfit: 'jersey', outfitColor: '#16a34a', accessory: 'cap', acc: ['watch', 'bag'], bottomStyle: 'shorts', bottomColor: '#f8fafc', shoeStyle: 'sneakers', shoeColor: '#ef4444', metal: 'silver', sleeveStyle: 'short', pattern: 'stripes', bagColor: '#dc2626', gloves: false } },
-  { name: '🥷 Ninja Luxe', patch: { outfit: 'hoodie', outfitColor: '#0f172a', accessory: 'none', acc: ['scarf', 'bag'], scarfColor: '#111827', hood: true, belt: true, metal: 'silver', bottomStyle: 'pants', bottomColor: '#0f172a', shoeStyle: 'boots', shoeColor: '#111827', sleeveStyle: 'long', collar: 'turtleneck', pattern: 'solid', gloves: true, bagColor: '#111827' } },
-];
-const POSES = ['idle', 'wave', 'dance', 'run', 'jump', 'hero', 'talk', 'sleep', 'spin'];
-const rnd = a => a[Math.floor(Math.random() * a.length)];
-function random3D(base) {
-  return {
-    ...CHAR3D_DEFAULT, ...base, name: (base.name || 'Nova').replace(/-3D$/, '') + '-3D',
-    species: rnd(['human', 'chibi', 'robot', 'creature', 'alien', 'fox']),
-    skin: rnd(SWATCHES.skin), hairStyle: rnd(['spiky', 'bob', 'bun', 'mohawk', 'twin', 'long', 'caphair', 'bald']),
-    hairColor: rnd(SWATCHES.hair), outfit: rnd(['hoodie', 'suit', 'jersey', 'dress', 'armor', 'spacesuit']),
-    outfitColor: rnd(SWATCHES.outfit), shoeColor: rnd(SWATCHES.hair),
-    accessory: rnd(['none', 'headphones', 'glasses', 'sunglasses', 'cap', 'crown', 'bow', 'antenna']),
-    prop: rnd(['none', 'mic', 'gamepad', 'camera', 'skateboard', 'star', 'sword']),
-    pose: rnd(POSES), finish: rnd(['matte', 'glossy', 'metallic', 'neon', 'clay']),
-    light: rnd(['studio', 'neon', 'sunset', 'noir']), backdrop: rnd(['#171736', '#0b1026', '#2b1030', '#052e16', '#3b1d0a', '#101a3a']),
-    headScale: +(0.85 + Math.random() * 0.5).toFixed(2), shoulder: +(0.85 + Math.random() * 0.35).toFixed(2),
-    skinTex: rnd(['natural','natural','freckles','scales','stripes','panels','glitter']), skinDetail: +(0.3+Math.random()*0.7).toFixed(2), cheek: +(0.4+Math.random()*1.4).toFixed(2),
-    bottomStyle: rnd(['pants','shorts','skirt','none']), bottomColor: rnd(SWATCHES.outfit),
-    jacket: Math.random() > 0.55, jacketColor: rnd(SWATCHES.outfit), hood: Math.random() > 0.7, belt: Math.random() > 0.6,
-    cape: Math.random() > 0.72, capeColor: rnd(['#dc2626','#7c3aed','#2563eb','#111827','#ec4899']), clothWind: +(0.3+Math.random()*1.7).toFixed(1),
-    quality: rnd(['draft','balanced','balanced','ultra']), envMap: Math.random() > 0.3, physics: rnd(['natural','cartoon','firm','jelly']), jiggle: +(0.5+Math.random()*1.5).toFixed(2), bounce: +(0.5+Math.random()*1.3).toFixed(2),
-    sleeveStyle: rnd(['long','long','short','none']), collar: rnd(['crew','turtleneck','none']), shoeStyle: rnd(['sneakers','boots','heels']),
-    pattern: rnd(['solid','solid','stripes','checker','camo','stars']), gloves: Math.random() > 0.65,
-    acc: [...new Set(Array.from({length: Math.floor(Math.random()*4)}, () => rnd(['headphones','glasses','sunglasses','cap','crown','bow','earrings','necklace','watch','scarf','bag'])))],
-    metal: rnd(['gold','silver','rose']), scarfColor: rnd(SWATCHES.outfit), bagColor: rnd(SWATCHES.outfit),
-    belly: +(0.85+Math.random()*0.4).toFixed(2), chest: +(0.85+Math.random()*0.35).toFixed(2),
-    rig: { headTilt: +(Math.random()*0.3-0.15).toFixed(2), headTurn: +(Math.random()*0.5-0.25).toFixed(2), armL: +(Math.random()*0.4-0.2).toFixed(2), armR: +(Math.random()*0.4-0.2).toFixed(2), legSpread: +(Math.random()*0.2).toFixed(2), spineBend: +(Math.random()*0.2-0.1).toFixed(2), crouch: +(Math.random()*0.3).toFixed(2) },
-    camFov: rnd([35, 50, 50, 65]), bloom: rnd([0, 0, 0.45, 0.8]), dof: Math.random() > 0.75, partMats: {}
-  };
-}
 
-/* ---------------- procedural 3D character builder ---------------- */
-function mat(color, cfg, opts = {}) {
-  const f = cfg.finish;
-  const m = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(opts.color || color),
-    roughness: f === 'glossy' ? 0.22 : f === 'metallic' ? 0.32 : f === 'clay' ? 1 : 0.72,
-    metalness: f === 'metallic' ? 0.9 : f === 'glossy' ? 0.15 : 0.04,
-    flatShading: f === 'clay',
-    emissive: new THREE.Color(opts.emissive || color), emissiveIntensity: f === 'neon' && !opts.noEmissive ? 0.5 : 0,
-    transparent: !!opts.transparent, opacity: opts.opacity ?? 1
+const FINISHES = {
+  matte: { roughness: 0.75, metalness: 0.0, clearcoat: 0 },
+  glossy: { roughness: 0.22, metalness: 0.05, clearcoat: 0.7 },
+  metallic: { roughness: 0.32, metalness: 0.95, clearcoat: 0.2 },
+  neon: { roughness: 0.4, metalness: 0.1, clearcoat: 0.3, emissiveBoost: 0.55 },
+  clay: { roughness: 1.0, metalness: 0.0, clearcoat: 0 },
+};
+
+function mat(color, cfg = CHAR3D_DEFAULT, opts = {}) {
+  const f = FINISHES[cfg.finish] || FINISHES.matte;
+  const m = new THREE.MeshPhysicalMaterial({
+    color, roughness: opts.roughness != null ? opts.roughness : f.roughness,
+    metalness: f.metalness, clearcoat: f.clearcoat, clearcoatRoughness: 0.35,
+    sheen: opts.noSheen ? 0 : 0.35, sheenRoughness: 0.7, sheenColor: new THREE.Color(color),
+    envMapIntensity: cfg.quality === 'ultra' ? 1.15 : 0.85,
   });
+  if (!opts.noEmissive && f.emissiveBoost) { m.emissive = new THREE.Color(color); m.emissiveIntensity = f.emissiveBoost; }
+  if (opts.emissive) { m.emissive = new THREE.Color(opts.emissive); m.emissiveIntensity = 1.2; }
+  if (opts.transparent) { m.transparent = true; m.opacity = opts.opacity != null ? opts.opacity : 0.9; }
   return m;
 }
-function mesh(geo, material, x = 0, y = 0, z = 0) { const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; return m; }
+
+function seededRand(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
 function makeSkinTexture(cfg) {
-  const RES = cfg.quality === 'ultra' ? 1024 : 512;
+  const RES = cfg.quality === 'ultra' ? 1024 : cfg.quality === 'draft' ? 256 : 512;
   const cv = document.createElement('canvas'); cv.width = cv.height = RES;
-  const x = cv.getContext('2d'); const d = cfg.skinDetail ?? 0.6; x.scale(RES / 512, RES / 512);
+  const x = cv.getContext('2d'); const u = RES / 512; x.scale(u, u);
   x.fillStyle = '#ffffff'; x.fillRect(0, 0, 512, 512);
-  if (cfg.skinTex === 'freckles') { x.fillStyle = 'rgba(146,64,14,0.85)'; let seed = 42; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 260 * d; i++) { x.beginPath(); x.arc(r() * 512, r() * 512, 1 + r() * 3.2, 0, 7); x.fill(); } }
-  if (cfg.skinTex === 'scales') { x.strokeStyle = `rgba(15,118,110,${0.35 + d * 0.5})`; x.lineWidth = 4; for (let ry = 0; ry < 16; ry++) for (let rx = 0; rx < 16; rx++) { x.beginPath(); x.arc(rx * 32 + (ry % 2 ? 16 : 0), ry * 32, 17, 0, Math.PI); x.stroke(); } }
-  if (cfg.skinTex === 'stripes') { x.strokeStyle = `rgba(146,64,14,${0.3 + d * 0.45})`; x.lineWidth = 7 + d * 6; x.lineCap = 'round'; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(-10, 40 + i * 56); x.bezierCurveTo(170, 20 + i * 56, 340, 80 + i * 56, 522, 40 + i * 56); x.stroke(); } }
-  if (cfg.skinTex === 'panels') { x.strokeStyle = `rgba(51,65,85,${0.4 + d * 0.5})`; x.lineWidth = 5; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * 128, 0); x.lineTo(i * 128, 512); x.stroke(); x.beginPath(); x.moveTo(0, i * 128); x.lineTo(512, i * 128); x.stroke(); } x.fillStyle = 'rgba(71,85,105,.8)'; for (let ry = 0; ry < 4; ry++) for (let rx = 0; rx < 4; rx++) [[14,14],[114,14],[14,114],[114,114]].forEach(([ox,oy]) => { x.beginPath(); x.arc(rx*128+ox, ry*128+oy, 5, 0, 7); x.fill(); }); }
-  if (cfg.skinTex === 'glitter') { const cols = ['#facc15','#ec4899','#22d3ee','#a78bfa']; let seed = 7; const r = () => (seed = (seed * 48271) % 2147483647) / 2147483647; for (let i = 0; i < 220 * d; i++) { x.fillStyle = cols[i % 4]; const px = r()*512, py = r()*512, sz = 3 + r()*6; x.beginPath(); x.moveTo(px, py-sz); x.lineTo(px+sz*.3, py-sz*.3); x.lineTo(px+sz, py); x.lineTo(px+sz*.3, py+sz*.3); x.lineTo(px, py+sz); x.lineTo(px-sz*.3, py+sz*.3); x.lineTo(px-sz, py); x.lineTo(px-sz*.3, py-sz*.3); x.fill(); } }
-  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; return t;
+  const detail = cfg.skinDetail != null ? cfg.skinDetail : 0.6;
+  const r = seededRand(1234);
+  if (cfg.skinTex === 'freckles') { x.fillStyle = 'rgba(146,64,14,0.55)'; for (let i = 0; i < 260 * detail; i++) { x.beginPath(); x.arc(r() * 512, r() * 512, 1 + r() * 2.4, 0, 7); x.fill(); } }
+  if (cfg.skinTex === 'scales') { x.strokeStyle = 'rgba(15,118,110,0.5)'; x.lineWidth = 2.4; for (let yy = 0; yy < 512; yy += 26) for (let xx = 0; xx < 512; xx += 30) { x.beginPath(); x.arc(xx + (yy % 52 ? 15 : 0), yy, 15, 0.15 * Math.PI, 0.85 * Math.PI); x.stroke(); } }
+  if (cfg.skinTex === 'stripes') { x.fillStyle = 'rgba(30,41,59,0.35)'; for (let i = 0; i < 512; i += 64) x.fillRect(0, i, 512, 16 + r() * 8); }
+  if (cfg.skinTex === 'panels') { x.strokeStyle = 'rgba(15,23,42,0.55)'; x.lineWidth = 5; x.strokeRect(20, 20, 472, 472); x.beginPath(); x.moveTo(256, 20); x.lineTo(256, 492); x.moveTo(20, 256); x.lineTo(492, 256); x.stroke(); x.strokeStyle = 'rgba(34,211,238,0.7)'; x.lineWidth = 3; x.strokeRect(60, 60, 392, 392); }
+  if (cfg.skinTex === 'glitter') { const cols = ['#f5c451', '#f9a8d4', '#67e8f9', '#e2e8f0']; for (let i = 0; i < 500 * detail; i++) { x.fillStyle = cols[i % 4]; const px = r() * 512, py = r() * 512, sz = 2 + r() * 5; x.beginPath(); x.moveTo(px, py - sz); x.lineTo(px + sz * 0.3, py - sz * 0.3); x.lineTo(px + sz, py); x.lineTo(px + sz * 0.3, py + sz * 0.3); x.lineTo(px, py + sz); x.lineTo(px - sz * 0.3, py + sz * 0.3); x.lineTo(px - sz, py); x.lineTo(px - sz * 0.3, py - sz * 0.3); x.fill(); } }
+  if (cfg.skinTex === 'natural') { x.fillStyle = 'rgba(0,0,0,0.06)'; for (let i = 0; i < 140 * detail; i++) { x.beginPath(); x.ellipse(r() * 512, r() * 512, 4 + r() * 14, 2 + r() * 7, r() * 3, 0, 7); x.fill(); } }
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
+
 function makeClothTexture(cfg) {
   const RES = cfg.quality === 'ultra' ? 1024 : 512;
   const cv = document.createElement('canvas'); cv.width = cv.height = RES;
@@ -106,158 +108,301 @@ function makeClothTexture(cfg) {
   x.fillStyle = '#ffffff'; x.fillRect(0, 0, 512, 512);
   if (cfg.pattern === 'stripes') { x.fillStyle = 'rgba(15,23,42,0.22)'; for (let i = 0; i < 512; i += 72) x.fillRect(0, i, 512, 34); }
   if (cfg.pattern === 'checker') { x.fillStyle = 'rgba(15,23,42,0.18)'; for (let ry = 0; ry < 8; ry++) for (let rx = 0; rx < 8; rx++) if ((rx + ry) % 2) x.fillRect(rx * 64, ry * 64, 64, 64); }
-  if (cfg.pattern === 'camo') { const cols = ['rgba(74,222,128,.4)', 'rgba(101,67,33,.4)', 'rgba(34,197,94,.35)', 'rgba(15,23,42,.3)']; let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 90; i++) { x.fillStyle = cols[i % 4]; x.beginPath(); x.ellipse(r() * 512, r() * 512, 18 + r() * 46, 12 + r() * 30, r() * 3, 0, 7); x.fill(); } }
-  if (cfg.pattern === 'stars') { x.fillStyle = 'rgba(255,255,255,.55)'; let seed = 5; const r = () => (seed = (seed * 48271) % 2147483647) / 2147483647; for (let i = 0; i < 70; i++) { const px = r() * 512, py = r() * 512, sz = 5 + r() * 9; x.beginPath(); x.moveTo(px, py - sz); x.lineTo(px + sz * .3, py - sz * .3); x.lineTo(px + sz, py); x.lineTo(px + sz * .3, py + sz * .3); x.lineTo(px, py + sz); x.lineTo(px - sz * .3, py + sz * .3); x.lineTo(px - sz, py); x.lineTo(px - sz * .3, py - sz * .3); x.fill(); } }
-  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; return t;
+  if (cfg.pattern === 'camo') { const cols = ['rgba(74,222,128,.4)', 'rgba(101,67,33,.4)', 'rgba(34,197,94,.35)', 'rgba(15,23,42,.3)']; const r = seededRand(11); for (let i = 0; i < 90; i++) { x.fillStyle = cols[i % 4]; x.beginPath(); x.ellipse(r() * 512, r() * 512, 18 + r() * 46, 12 + r() * 30, r() * 3, 0, 7); x.fill(); } }
+  if (cfg.pattern === 'stars') { x.fillStyle = 'rgba(255,255,255,.55)'; const r = seededRand(5); for (let i = 0; i < 70; i++) { const px = r() * 512, py = r() * 512, sz = 5 + r() * 9; x.beginPath(); x.moveTo(px, py - sz); x.lineTo(px + sz * 0.3, py - sz * 0.3); x.lineTo(px + sz, py); x.lineTo(px + sz * 0.3, py + sz * 0.3); x.lineTo(px, py + sz); x.lineTo(px - sz * 0.3, py + sz * 0.3); x.lineTo(px - sz, py); x.lineTo(px - sz * 0.3, py - sz * 0.3); x.fill(); } }
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
+
+function M(geo, material, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(geo, material);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
 function buildCharacter(cfg) {
   const root = new THREE.Group(); root.name = cfg.name;
-  const skin = cfg.species === 'robot' ? '#cbd5e1' : cfg.skin;
-  const limbR = 0.13 * cfg.limb, shoulderW = 0.52 * cfg.shoulder;
-  const outfitM = mat(cfg.outfitColor, cfg), skinM = mat(skin, cfg), hairM = mat(cfg.hairColor, cfg, { noEmissive: true });
-  const skinTexC = cfg.skinTex && cfg.skinTex !== 'natural' ? makeSkinTexture(cfg) : null;
-  if (skinTexC) { skinM.map = skinTexC; skinM.bumpMap = skinTexC; skinM.bumpScale = 0.6 * (cfg.skinDetail ?? 0.6); skinM.needsUpdate = true; }
-  if (cfg.finish === 'matte') skinM.roughness = 0.52; // skin-like sheen under env light
-  const bottomM = mat(cfg.bottomColor || '#334155', cfg);
-  if (cfg.pattern && cfg.pattern !== 'solid') { const ct = makeClothTexture(cfg); outfitM.map = ct; outfitM.bumpMap = ct; outfitM.bumpScale = 0.25; outfitM.needsUpdate = true; }
-  if (cfg.pattern && cfg.pattern !== 'solid') bottomM.map = outfitM.map;
-  const darkM = mat('#1e293b', cfg, { noEmissive: true }), shoeM = mat(cfg.shoeColor, cfg);
   const parts = {};
+  const skinCol = cfg.species === 'robot' ? '#cbd5e1' : cfg.skin;
+  const limbR = 0.13 * cfg.limb, shoulderW = 0.52 * cfg.shoulder;
+  const outfitM = mat(cfg.outfitColor, cfg);
+  const skinM = mat(skinCol, cfg);
+  const hairM = mat(cfg.hairColor, cfg, { noEmissive: true });
+  const darkM = mat('#1e293b', cfg, { noEmissive: true });
+  const shoeM = mat(cfg.shoeColor, cfg);
+  const metalM = mat({ gold: '#f5c451', silver: '#e2e8f0', rose: '#fda4af' }[cfg.metal] || '#f5c451', cfg);
 
-  const hips = new THREE.Group(); hips.name = 'part:hips'; hips.position.y = 1.32; root.add(hips); parts.hips = hips;
-  // legs (pivot at hip)
-  [['L', -0.2], ['R', 0.2]].forEach(([side, x]) => {
-    const leg = new THREE.Group(); leg.name = 'part:leg' + side; leg.position.set(x, 0, 0); hips.add(leg);
-    const thighM = cfg.bottomStyle === 'pants' ? bottomM : cfg.bottomStyle === 'shorts' ? bottomM : skinM;
+  const skinTex = cfg.skinTex && cfg.skinTex !== 'natural' ? makeSkinTexture(cfg) : null;
+  if (skinTex) { skinM.map = skinTex; skinM.bumpMap = skinTex; skinM.bumpScale = 0.55 * (cfg.skinDetail != null ? cfg.skinDetail : 0.6); skinM.needsUpdate = true; }
+  else { const nt = makeSkinTexture({ ...cfg, skinTex: 'natural' }); skinM.bumpMap = nt; skinM.bumpScale = 0.18 * (cfg.skinDetail || 0.6); }
+  if (cfg.finish === 'matte') skinM.roughness = 0.52;
+  const bottomM = mat(cfg.bottomColor || '#334155', cfg);
+  if (cfg.pattern && cfg.pattern !== 'solid') {
+    const ct = makeClothTexture(cfg);
+    outfitM.map = ct; outfitM.bumpMap = ct; outfitM.bumpScale = 0.25; outfitM.needsUpdate = true;
+    bottomM.map = ct; bottomM.bumpMap = ct; bottomM.needsUpdate = true;
+  }
+
+  /* hips + legs */
+  const hips = new THREE.Group(); hips.name = 'part:hips'; hips.position.y = 1.32;
+  root.add(hips); parts.hips = hips;
+  [['L', -0.2], ['R', 0.2]].forEach(([side, lx]) => {
+    const leg = new THREE.Group(); leg.name = 'part:leg' + side; leg.position.set(lx, 0, 0); hips.add(leg);
+    const thighM = cfg.bottomStyle === 'pants' || cfg.bottomStyle === 'shorts' ? bottomM : skinM;
     const shinM = cfg.bottomStyle === 'pants' ? bottomM : skinM;
-    leg.add(mesh(new THREE.CapsuleGeometry(limbR * 1.08, 0.3, 6, 14), thighM, 0, -0.3, 0));
-    leg.add(mesh(new THREE.CapsuleGeometry(limbR, cfg.bottomStyle === 'pants' ? 0.62 : 0.55, 6, 14), shinM, 0, -0.88, 0));
-    const shoe = mesh(new THREE.BoxGeometry(0.26, 0.13, 0.46), shoeM, 0, -1.24, 0.08); leg.add(shoe);
-    if (cfg.shoeStyle === 'boots') leg.add(mesh(new THREE.CylinderGeometry(limbR * 1.32, limbR * 1.2, 0.55, 16), shoeM, 0, -0.92, 0));
-    if (cfg.shoeStyle === 'heels') { const heel = mesh(new THREE.ConeGeometry(0.06, 0.24, 10), shoeM, 0, -1.36, -0.13); heel.rotation.x = Math.PI; leg.add(heel); }
+    leg.add(M(new THREE.CapsuleGeometry(limbR * 1.08, 0.3, 6, 14), thighM, 0, -0.3, 0));
+    leg.add(M(new THREE.CapsuleGeometry(limbR, cfg.bottomStyle === 'pants' ? 0.62 : 0.55, 6, 14), shinM, 0, -0.88, 0));
+    leg.add(M(new THREE.BoxGeometry(0.26, 0.13, 0.46), shoeM, 0, -1.24, 0.08));
+    if (cfg.shoeStyle === 'boots') leg.add(M(new THREE.CylinderGeometry(limbR * 1.32, limbR * 1.2, 0.55, 16), shoeM, 0, -0.92, 0));
+    if (cfg.shoeStyle === 'heels') { const h = M(new THREE.ConeGeometry(0.06, 0.24, 10), shoeM, 0, -1.36, -0.13); h.rotation.x = Math.PI; leg.add(h); }
     parts['leg' + side] = leg;
   });
-  // pelvis + torso
-  hips.add(mesh(new THREE.SphereGeometry(0.36, 24, 18), cfg.bottomStyle === 'none' ? skinM : cfg.bottomStyle === 'skirt' ? bottomM : bottomM, 0, 0.08, 0));
-  if (cfg.bottomStyle === 'skirt') { const sk = new THREE.Group(); sk.name = 'part:skirt'; sk.position.y = 0.12; const cone = mesh(new THREE.CylinderGeometry(0.38, 0.78, 0.62, 24, 1, true), mat(cfg.bottomColor, cfg, { transparent: true, opacity: 0.96 }), 0, -0.3, 0); cone.material.side = THREE.DoubleSide; sk.add(cone); hips.add(sk); parts.skirt = sk; }
-  if (cfg.belt) { const bg2 = new THREE.Group(); bg2.name = 'part:belt'; const belt = mesh(new THREE.CylinderGeometry(0.42, 0.44, 0.14, 24), darkM, 0, 0.22, 0); bg2.add(belt); bg2.add(mesh(new THREE.BoxGeometry(0.2, 0.13, 0.06), mat('#facc15', cfg), 0, 0.22, 0.43)); hips.add(bg2); parts.belt = bg2; }
-  const torso = new THREE.Group(); torso.name = 'part:torso'; torso.position.y = 0.18; hips.add(torso); parts.torso = torso;
+  hips.add(M(new THREE.SphereGeometry(0.36, 24, 18), cfg.bottomStyle === 'none' ? skinM : bottomM, 0, 0.08, 0));
+  hips.children[hips.children.length - 1].scale.set(1.1, 0.72, 0.85);
+  if (cfg.bottomStyle === 'skirt') {
+    const sk = new THREE.Group(); sk.name = 'part:skirt'; sk.position.y = 0.12;
+    const cone = M(new THREE.CylinderGeometry(0.38, 0.78, 0.62, 24, 1, true), mat(cfg.bottomColor, cfg, { transparent: true, opacity: 0.96 }), 0, -0.3, 0);
+    cone.material.side = THREE.DoubleSide; sk.add(cone); hips.add(sk); parts.skirt = sk;
+  }
+  if (cfg.belt) {
+    const bg = new THREE.Group(); bg.name = 'part:belt';
+    bg.add(M(new THREE.CylinderGeometry(0.42, 0.44, 0.14, 24), darkM, 0, 0.22, 0));
+    bg.add(M(new THREE.BoxGeometry(0.2, 0.13, 0.06), metalM, 0, 0.22, 0.43));
+    hips.add(bg); parts.belt = bg;
+  }
+
+  /* torso */
+  const torso = new THREE.Group(); torso.name = 'part:torso'; torso.position.y = 0.18;
+  hips.add(torso); parts.torso = torso;
   let torsoMesh;
-  if (cfg.outfit === 'dress') { torsoMesh = mesh(new THREE.CylinderGeometry(0.34, 0.82, 1.25, 28), outfitM, 0, 0.55, 0); }
-  else if (cfg.outfit === 'armor') { torsoMesh = mesh(new THREE.BoxGeometry(0.88 * cfg.shoulder, 1.15, 0.55), mat('#94a3b8', cfg), 0, 0.68, 0); }
-  else { torsoMesh = mesh(new THREE.CylinderGeometry(0.44 * cfg.shoulder, 0.34 * cfg.shoulder, 1.12, 24), outfitM, 0, 0.66, 0); }
+  if (cfg.outfit === 'dress') torsoMesh = M(new THREE.CylinderGeometry(0.34, 0.82, 1.25, 28), outfitM, 0, 0.55, 0);
+  else if (cfg.outfit === 'armor') torsoMesh = M(new THREE.BoxGeometry(0.88 * cfg.shoulder, 1.15, 0.55), mat('#94a3b8', cfg), 0, 0.68, 0);
+  else if (cfg.outfit === 'spacesuit') torsoMesh = M(new THREE.CylinderGeometry(0.46, 0.36, 1.12, 24), mat('#f8fafc', cfg), 0, 0.66, 0);
+  else if (cfg.outfit === 'suit') torsoMesh = M(new THREE.BoxGeometry(0.82 * cfg.shoulder, 1.12, 0.5), mat('#1f2937', cfg), 0, 0.66, 0);
+  else torsoMesh = M(new THREE.CylinderGeometry(0.44 * cfg.shoulder, 0.34 * cfg.shoulder, 1.12, 24), outfitM, 0, 0.66, 0);
   torso.add(torsoMesh);
   torsoMesh.scale.set(cfg.belly || 1, cfg.chest || 1, cfg.belly || 1);
-  if (cfg.collar === 'turtleneck') torso.add(mesh(new THREE.CylinderGeometry(0.27, 0.31, 0.36, 20), outfitM, 0, 1.28, 0));
-  if (cfg.collar === 'crew') { const col = mesh(new THREE.TorusGeometry(0.28, 0.065, 10, 22), outfitM, 0, 1.24, 0); col.rotation.x = Math.PI / 2; torso.add(col); }
-  if (cfg.outfit === 'armor') {
-    torso.add(mesh(new THREE.SphereGeometry(0.24, 18, 14), mat('#f59e0b', cfg), -0.55 * cfg.shoulder, 1.08, 0));
-    torso.add(mesh(new THREE.SphereGeometry(0.24, 18, 14), mat('#f59e0b', cfg), 0.55 * cfg.shoulder, 1.08, 0));
-    torso.add(mesh(new THREE.BoxGeometry(0.3, 0.34, 0.08), mat('#22d3ee', cfg), 0, 0.72, 0.3));
+  if (cfg.outfit === 'spacesuit') torso.add(M(new THREE.BoxGeometry(0.5, 0.7, 0.3), mat('#cbd5e1', cfg), 0, 0.7, -0.42));
+  if (cfg.outfit === 'hoodie') torso.add(M(new THREE.BoxGeometry(0.44, 0.3, 0.1), mat(cfg.outfitColor, cfg), 0, 0.3, 0.36));
+  if (cfg.collar === 'turtleneck') torso.add(M(new THREE.CylinderGeometry(0.27, 0.31, 0.36, 20), outfitM, 0, 1.28, 0));
+  if (cfg.collar === 'crew') { const col = M(new THREE.TorusGeometry(0.28, 0.065, 10, 22), outfitM, 0, 1.24, 0); col.rotation.x = Math.PI / 2; torso.add(col); }
+
+  /* cape + jacket */
+  if (cfg.cape) {
+    const cp = new THREE.Group(); cp.name = 'part:cape'; cp.position.set(0, 1.18, -0.3);
+    const cloth = M(new THREE.BoxGeometry(0.85, 1.5, 0.06), mat(cfg.capeColor, cfg), 0, -0.72, -0.1);
+    cloth.rotation.x = 0.16; cp.add(cloth); torso.add(cp); parts.cape = cp;
   }
-  if (cfg.outfit === 'spacesuit') {
-    torso.add(mesh(new THREE.BoxGeometry(0.55, 0.6, 0.3), mat('#e2e8f0', cfg), 0, 0.62, -0.42));
-    const panel = mesh(new THREE.BoxGeometry(0.4, 0.3, 0.06), darkM, 0, 0.72, 0.4); torso.add(panel);
-    [[-0.1, '#22d3ee'], [0.02, '#f472b6'], [0.14, '#facc15']].forEach(([x, c]) => torso.add(mesh(new THREE.SphereGeometry(0.035, 10, 10), mat(c, cfg), x, 0.76, 0.44)));
+  if (cfg.jacket) {
+    const jm = mat(cfg.jacketColor, cfg);
+    const jg = new THREE.Group(); jg.name = 'part:jacket';
+    const jb = cfg.bottomStyle === 'skirt' ? 0.1 : -0.5;
+    [-1, 1].forEach(s => { const p = M(new THREE.BoxGeometry(0.34, 1.05, 0.58), jm, s * 0.26, 0.62 + jb * 0.3, 0); p.scale.z = 1; p.rotation.y = s * 0.06; jg.add(p); });
+    jg.add(M(new THREE.BoxGeometry(0.1, 1.0, 0.04), mat('#e2e8f0', cfg, { emissive: '#e2e8f0' }), 0, 0.66, 0.3));
+    torso.add(jg); parts.jacket = jg;
   }
-  if (cfg.outfit === 'suit') {
-    torso.add(mesh(new THREE.BoxGeometry(0.34, 0.62, 0.05), mat('#f8fafc', cfg), 0, 0.88, 0.38));
-    torso.add(mesh(new THREE.BoxGeometry(0.13, 0.5, 0.06), mat('#dc2626', cfg), 0, 0.78, 0.42));
-  }
-  if (cfg.outfit === 'jersey' || cfg.outfit === 'hoodie') {
-    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
-    const cx = cv.getContext('2d'); cx.fillStyle = '#ffffff'; cx.beginPath(); cx.arc(128, 128, 104, 0, 7); cx.fill();
-    cx.fillStyle = '#f59e0b'; cx.font = '900 120px Arial'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    cx.fillText(cfg.outfit === 'jersey' ? (cfg.name || 'L').slice(0, 2).toUpperCase() : '★', 128, 134);
-    const tex = new THREE.CanvasTexture(cv);
-    const logo = new THREE.Mesh(new THREE.CircleGeometry(0.21, 24), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.6 }));
-    logo.position.set(0, 0.72, 0.43); torso.add(logo);
-  }
-  if (cfg.cape) { const cp = new THREE.Group(); cp.name = 'part:cape'; cp.position.set(0, 1.18, -0.34); const cm = mat(cfg.capeColor || '#dc2626', cfg, { transparent: true, opacity: 0.97 }); cm.side = THREE.DoubleSide; const cloth = mesh(new THREE.BoxGeometry(0.9, 1.55, 0.05), cm, 0, -0.78, 0); cp.add(cloth); torso.add(cp); parts.cape = cp; }
-  if (cfg.jacket) { const jg = new THREE.Group(); jg.name = 'part:jacket'; const jm = mat(cfg.jacketColor || '#111827', cfg); const jl = mesh(new THREE.BoxGeometry(0.3, 1.02, 0.1), jm, -0.3 * cfg.shoulder, 0.62, 0.36); jl.rotation.y = 0.18; jg.add(jl); const jr = mesh(new THREE.BoxGeometry(0.3, 1.02, 0.1), jm, 0.3 * cfg.shoulder, 0.62, 0.36); jr.rotation.y = -0.18; jg.add(jr); jg.add(mesh(new THREE.BoxGeometry(0.78 * cfg.shoulder, 0.9, 0.08), jm, 0, 0.72, -0.36)); torso.add(jg); parts.jacket = jg; }
-  // arms (pivot at shoulder)
-  [['L', -1], ['R', 1]].forEach(([side, dir]) => {
-    const arm = new THREE.Group(); arm.name = 'part:arm' + side; arm.position.set(dir * shoulderW, 1.12, 0); torso.add(arm);
-    const sleeve = cfg.sleeveStyle || 'long';
-    arm.add(mesh(new THREE.CapsuleGeometry(limbR * 1.14, 0.32, 6, 14), sleeve === 'none' ? skinM : outfitM, 0, -0.28, 0));
-    arm.add(mesh(new THREE.CapsuleGeometry(limbR * 1.02, 0.42, 6, 14), sleeve === 'long' ? outfitM : skinM, 0, -0.74, 0));
-    if (sleeve === 'long') { const cuff = mesh(new THREE.TorusGeometry(limbR * 1.12, 0.045, 8, 18), shoeM, 0, -0.58, 0); cuff.rotation.x = Math.PI / 2; arm.add(cuff); }
-    arm.add(mesh(new THREE.SphereGeometry(limbR * 1.25, 14, 12), cfg.gloves ? darkM : skinM, 0, -1.04, 0));
+
+  /* arms (segmented sleeves) */
+  const sleeve = cfg.sleeveStyle || 'long';
+  [['L', -shoulderW], ['R', shoulderW]].forEach(([side, ax]) => {
+    const arm = new THREE.Group(); arm.name = 'part:arm' + side; arm.position.set(ax, 1.08, 0); torso.add(arm);
+    arm.add(M(new THREE.SphereGeometry(limbR * 1.5, 16, 12), sleeve === 'none' ? skinM : outfitM, 0, 0, 0));
+    arm.add(M(new THREE.CapsuleGeometry(limbR * 1.14, 0.32, 6, 14), sleeve === 'none' ? skinM : outfitM, 0, -0.28, 0));
+    arm.add(M(new THREE.CapsuleGeometry(limbR * 1.02, 0.42, 6, 14), sleeve === 'long' ? outfitM : skinM, 0, -0.74, 0));
+    if (sleeve === 'long') { const cuff = M(new THREE.TorusGeometry(limbR * 1.12, 0.045, 8, 18), shoeM, 0, -0.58, 0); cuff.rotation.x = Math.PI / 2; arm.add(cuff); }
+    arm.add(M(new THREE.SphereGeometry(limbR * 1.25, 14, 12), cfg.gloves ? darkM : skinM, 0, -1.04, 0));
     parts['arm' + side] = arm;
   });
-  // neck + head
-  torso.add(mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.3, 14), skinM, 0, 1.32, 0));
-  const head = new THREE.Group(); head.name = 'part:head'; head.position.y = 1.78; torso.add(head); parts.head = head;
-  const hs = cfg.headScale;
+  const handR = new THREE.Group(); handR.position.set(0, -1.08, 0); parts.armR.add(handR); parts.handR = handR;
+
+  /* head */
+  const head = new THREE.Group(); head.name = 'part:head'; head.position.y = 1.78;
+  torso.add(head); parts.head = head;
+  const hs = (cfg.headScale || 1) * (cfg.species === 'chibi' ? 1.35 : 1);
+  let headMesh;
   if (cfg.species === 'robot') {
-    head.add(mesh(new THREE.BoxGeometry(0.98 * hs, 0.88 * hs, 0.9 * hs), mat('#e2e8f0', cfg), 0, 0, 0));
-    head.add(mesh(new THREE.BoxGeometry(0.74 * hs, 0.5 * hs, 0.06), darkM, 0, 0.02, 0.47 * hs));
-    [-0.18, 0.18].forEach(x => head.add(mesh(new THREE.SphereGeometry(0.075, 12, 12), mat('#22d3ee', cfg, { emissive: '#22d3ee' }), x * hs, 0.08, 0.5 * hs)));
-    const mouth = mesh(new THREE.TorusGeometry(0.13, 0.022, 8, 20, Math.PI), mat('#22d3ee', cfg), 0, -0.08, 0.5 * hs); mouth.rotation.z = Math.PI; head.add(mouth);
+    headMesh = M(new THREE.BoxGeometry(0.95, 0.9, 0.85), mat('#cbd5e1', cfg), 0, 0.18, 0);
+    const face = M(new THREE.BoxGeometry(0.7, 0.5, 0.06), mat('#0f172a', cfg, { noEmissive: true }), 0, 0.2, 0.44);
+    head.add(face);
+    [-0.17, 0.17].forEach(ex => head.add(M(new THREE.SphereGeometry(0.075, 12, 10), mat('#22d3ee', cfg, { emissive: '#22d3ee' }), ex, 0.24, 0.48)));
+    head.add(M(new THREE.TorusGeometry(0.13, 0.03, 8, 16, Math.PI), mat('#22d3ee', cfg, { emissive: '#22d3ee' }), 0, 0.06, 0.47));
   } else {
-    head.add(mesh(new THREE.SphereGeometry(0.52 * hs, 32, 26), skinM, 0, 0, 0));
-    [-0.18, 0.18].forEach(x => { const e = mesh(new THREE.SphereGeometry(0.062, 12, 12), mat(cfg.species === 'alien' ? '#0891b2' : '#111827', cfg, { noEmissive: true }), x * hs, 0.06, 0.48 * hs); head.add(e);
-      head.add(mesh(new THREE.SphereGeometry(0.02, 8, 8), mat('#ffffff', cfg, { noEmissive: true }), x * hs + 0.02, 0.09, 0.53 * hs)); });
-    head.add(mesh(new THREE.ConeGeometry(0.055, 0.16, 10), skinM, 0, -0.06, 0.52 * hs)).children;
-    head.children[head.children.length - 1].rotation.x = Math.PI / 2;
+    const hr = 0.52 * hs;
+    headMesh = M(new THREE.SphereGeometry(hr, 28, 22), skinM, 0, 0.18, 0);
+    if (cfg.species === 'alien') headMesh.scale.set(0.9, 1.28, 0.95);
+    if (cfg.species === 'creature') headMesh.scale.set(1.18, 0.95, 1);
+    head.add(headMesh);
+    /* creature / fox ears */
+    if (cfg.species === 'creature' || cfg.species === 'fox') {
+      const earM = cfg.species === 'fox' ? mat('#fb923c', cfg) : skinM;
+      [-0.42, 0.42].forEach(ex => {
+        const ear = M(new THREE.ConeGeometry(0.16 * hs, 0.42 * hs, 8), earM, ex * hs, 0.55 * hs, 0);
+        ear.rotation.z = ex < 0 ? 0.35 : -0.35; head.add(ear);
+        const inner = M(new THREE.ConeGeometry(0.08 * hs, 0.24 * hs, 8), mat('#f9a8d4', cfg), ex * 0.92 * hs, 0.52 * hs, 0.1);
+        inner.rotation.z = ear.rotation.z; head.add(inner);
+      });
+    }
+    if (cfg.species === 'fox') head.add(M(new THREE.ConeGeometry(0.16, 0.34, 12), mat('#ffedd5', cfg), 0, 0.02, 0.5 * hs));
+    /* eyes, cheeks, mouth */
+    const eyeBig = cfg.species === 'alien' ? 1.5 : 1;
+    const eyeM = mat('#111827', cfg, { noEmissive: true, roughness: 0.15 });
+    [-0.19, 0.19].forEach(ex => {
+      const eye = M(new THREE.SphereGeometry(0.075 * hs * eyeBig, 14, 12), eyeM, ex * hs, 0.22 * hs, 0.47 * hs);
+      eye.scale.z = 0.55; head.add(eye);
+      head.add(M(new THREE.SphereGeometry(0.028 * hs, 10, 8), mat('#ffffff', cfg, { emissive: '#ffffff' }), ex * hs + 0.03, 0.26 * hs, 0.53 * hs));
+    });
+    const cheekM = mat('#fb7185', cfg, { transparent: true, opacity: 0.55 * (cfg.cheek != null ? cfg.cheek : 1) });
     parts.cheeks = [];
-    [-0.33, 0.33].forEach(x => { const ch = mesh(new THREE.SphereGeometry(0.09, 12, 10), mat('#fb7185', cfg, { noEmissive: true }), x * hs, -0.14, 0.4 * hs); const ck = cfg.cheek ?? 1; ch.scale.set(ck, 0.7 * ck, 0.4); head.add(ch); parts.cheeks.push(ch); });
-    if (cfg.hood) { const hd = mesh(new THREE.SphereGeometry(0.6 * hs, 20, 14, 0, Math.PI * 2, 0, 1.7), outfitM, 0, 0.14 * hs, -0.14 * hs); hd.rotation.x = -0.5; head.add(hd); }
-    const mouth = mesh(new THREE.TorusGeometry(0.12, 0.025, 8, 20, Math.PI), mat('#7c2d12', cfg, { noEmissive: true }), 0, -0.18, 0.48 * hs); mouth.rotation.z = Math.PI; head.add(mouth);
+    [-0.3, 0.3].forEach(cx => {
+      const ch = M(new THREE.SphereGeometry(0.11 * hs, 12, 10), cheekM, cx * hs, 0.08 * hs, 0.42 * hs);
+      const b = cfg.cheek != null ? cfg.cheek : 1; ch.scale.set(b, 0.7 * b, 0.4); ch.castShadow = false;
+      head.add(ch); parts.cheeks.push(ch);
+    });
+    const mouth = M(new THREE.TorusGeometry(0.1 * hs, 0.028, 8, 18, Math.PI), mat('#881337', cfg, { noEmissive: true }), 0, 0.0, 0.5 * hs);
+    mouth.rotation.z = Math.PI; head.add(mouth);
   }
-  // species ears / extras
-  if (cfg.species === 'creature' || cfg.species === 'fox') {
-    const earC = cfg.species === 'fox' ? '#fb923c' : cfg.skin;
-    [-0.3, 0.3].forEach(x => { const e = mesh(new THREE.ConeGeometry(0.16 * hs, 0.42 * hs, 4), mat(earC, cfg), x * hs, 0.55 * hs, 0); e.rotation.z = x > 0 ? -0.25 : 0.25; head.add(e); });
-    if (cfg.species === 'fox') { const tail = mesh(new THREE.ConeGeometry(0.3, 1.1, 14), mat('#fb923c', cfg), 0, 0.45, -0.55); tail.rotation.x = -0.7; hips.add(tail); }
+  parts.headMesh = headMesh;
+
+  /* hair */
+  const hm = hairM;
+  if (cfg.hairStyle === 'spiky' && cfg.species !== 'robot') {
+    for (let i = 0; i < 7; i++) { const a = (i / 6 - 0.5) * 1.9; const spike = M(new THREE.ConeGeometry(0.1 * hs, 0.42 * hs, 7), hm, Math.sin(a) * 0.36 * hs, 0.55 * hs, Math.cos(a) * 0.08); spike.rotation.z = -a * 0.7; spike.rotation.x = -0.25; head.add(spike); }
+  } else if (cfg.hairStyle === 'bob' && cfg.species !== 'robot') {
+    const bob = M(new THREE.SphereGeometry(0.57 * hs, 24, 18), hm, 0, 0.3 * hs, -0.06); bob.scale.set(1, 1.05, 1); head.add(bob);
+    if (headMesh) { bob.scale.multiplyScalar(1.001); headMesh.position.z = 0.055 * hs; }
+  } else if (cfg.hairStyle === 'bun' && cfg.species !== 'robot') {
+    head.add(M(new THREE.SphereGeometry(0.2 * hs, 16, 12), hm, 0, 0.68 * hs, -0.08));
+    const cap2 = M(new THREE.SphereGeometry(0.54 * hs, 24, 16, 0, Math.PI * 2, 0, 1.5), hm, 0, 0.24 * hs, -0.03); head.add(cap2);
+  } else if (cfg.hairStyle === 'mohawk') {
+    const fin = M(new THREE.BoxGeometry(0.12, 0.55 * hs, 0.6 * hs), hm, 0, 0.62 * hs, 0); head.add(fin);
+  } else if (cfg.hairStyle === 'twin' && cfg.species !== 'robot') {
+    [-0.52, 0.52].forEach(tx => head.add(M(new THREE.SphereGeometry(0.24 * hs, 16, 12), hm, tx * hs, 0.32 * hs, 0)));
+    const cap3 = M(new THREE.SphereGeometry(0.54 * hs, 24, 16, 0, Math.PI * 2, 0, 1.4), hm, 0, 0.24 * hs, -0.03); head.add(cap3);
+  } else if (cfg.hairStyle === 'long' && cfg.species !== 'robot') {
+    const back = M(new THREE.CapsuleGeometry(0.34 * hs, 0.7 * hs, 6, 14), hm, 0, -0.15, -0.3 * hs); back.scale.z = 0.55; head.add(back);
+    const cap4 = M(new THREE.SphereGeometry(0.54 * hs, 24, 16, 0, Math.PI * 2, 0, 1.6), hm, 0, 0.24 * hs, -0.03); head.add(cap4);
+  } else if (cfg.hairStyle === 'caphair' && cfg.species !== 'robot') {
+    const cap5 = M(new THREE.SphereGeometry(0.54 * hs, 24, 16, 0, Math.PI * 2, 0, 1.5), hm, 0, 0.26 * hs, -0.02); head.add(cap5);
   }
-  if (cfg.species === 'alien') [-0.52, 0.52].forEach(x => { const e = mesh(new THREE.SphereGeometry(0.16, 14, 12), skinM, x * hs, -0.05, 0); e.scale.set(0.5, 1.3, 0.6); e.rotation.z = x > 0 ? -0.4 : 0.4; head.add(e); });
-  // hair
-  const hair = new THREE.Group(); head.add(hair);
-  if (cfg.hairStyle === 'spiky') for (let i = 0; i < 7; i++) { const a = (i / 6 - 0.5) * 1.8; const s = mesh(new THREE.ConeGeometry(0.13, 0.42, 6), hairM, Math.sin(a) * 0.3 * hs, 0.52 * hs, Math.cos(a * 0.6) * 0.12); s.rotation.z = -a * 0.55; hair.add(s); }
-  if (cfg.hairStyle === 'mohawk') { for (let i = 0; i < 5; i++) { const s = mesh(new THREE.ConeGeometry(0.11, 0.4, 4), hairM, 0, 0.58 * hs, -0.24 + i * 0.12); hair.add(s); } }
-  if (cfg.hairStyle === 'bun') { hair.add(mesh(new THREE.SphereGeometry(0.48 * hs, 24, 16, 0, Math.PI * 2, 0, 1.35), hairM, 0, 0.1 * hs, -0.04)); hair.add(mesh(new THREE.SphereGeometry(0.2 * hs, 16, 12), hairM, 0, 0.56 * hs, -0.12)); }
-  if (cfg.hairStyle === 'bob') { const b = mesh(new THREE.SphereGeometry(0.56 * hs, 24, 18, 0, Math.PI * 2, 0, 2.1), hairM, 0, 0.06, -0.05); hair.add(b); }
-  if (cfg.hairStyle === 'long') { hair.add(mesh(new THREE.SphereGeometry(0.55 * hs, 24, 16, 0, Math.PI * 2, 0, 1.5), hairM, 0, 0.08, -0.05)); hair.add(mesh(new THREE.BoxGeometry(0.8 * hs, 1.05 * hs, 0.24), hairM, 0, -0.45 * hs, -0.42 * hs)); }
-  if (cfg.hairStyle === 'twin') { hair.add(mesh(new THREE.SphereGeometry(0.3 * hs, 18, 14), hairM, -0.52 * hs, 0.18, 0)); hair.add(mesh(new THREE.SphereGeometry(0.3 * hs, 18, 14), hairM, 0.52 * hs, 0.18, 0)); }
-  if (cfg.hairStyle === 'caphair') hair.add(mesh(new THREE.SphereGeometry(0.54 * hs, 24, 14, 0, Math.PI * 2, 0, 1.15), hairM, 0, 0.1 * hs, 0));
-  // accessories — mix & match layers (legacy slot + acc[] list)
-  const metalCol = { gold: '#facc15', silver: '#e2e8f0', rose: '#fda4af' }[cfg.metal] || '#facc15';
-  const metalM = mat(metalCol, cfg);
+  if (cfg.hood) {
+    const hoodM2 = M(new THREE.SphereGeometry(0.62 * hs, 20, 14, 0, Math.PI * 2, 0, 2.2), outfitM, 0, 0.2 * hs, -0.08);
+    hoodM2.material = outfitM; head.add(hoodM2);
+  }
+
+  /* accessories — mix & match layers */
   function addAcc(kind) {
-    if (kind === 'headphones') { const band = mesh(new THREE.TorusGeometry(0.56 * hs, 0.07, 10, 24, Math.PI), darkM, 0, 0.08, 0); head.add(band); [-0.55, 0.55].forEach(x => { const cup = mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.14, 18), darkM, x * hs, 0, 0); cup.rotation.z = Math.PI / 2; head.add(cup); const pad = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 16), mat('#22d3ee', cfg), x * 1.15 * hs, 0, 0); pad.rotation.z = Math.PI / 2; head.add(pad); }); }
-    if (kind === 'glasses' || kind === 'sunglasses') { const gm = kind === 'glasses' ? darkM : mat('#111827', cfg, { noEmissive: true }); [-0.18, 0.18].forEach(x => head.add(mesh(new THREE.TorusGeometry(0.13, 0.025, 8, 20), gm, x * hs, 0.06, 0.52 * hs))); head.add(mesh(new THREE.BoxGeometry(0.16, 0.04, 0.04), gm, 0, 0.07, 0.52 * hs)); }
-    if (kind === 'cap') { head.add(mesh(new THREE.SphereGeometry(0.55 * hs, 24, 14, 0, Math.PI * 2, 0, 1.3), outfitM, 0, 0.12 * hs, 0)); const brim = mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.05, 20), outfitM, 0, 0.36 * hs, 0.55 * hs); brim.scale.set(1, 1, 1.4); head.add(brim); }
-    if (kind === 'crown') { const cr = mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.22, 8), metalM, 0, 0.55 * hs, 0); head.add(cr); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; head.add(mesh(new THREE.ConeGeometry(0.07, 0.2, 4), metalM, Math.cos(a) * 0.32 * hs, 0.72 * hs, Math.sin(a) * 0.32 * hs)); } }
-    if (kind === 'bow') { [-0.16, 0.16].forEach(x => { const b = mesh(new THREE.ConeGeometry(0.13, 0.3, 4), mat('#ec4899', cfg), x * hs, 0.52 * hs, 0.18); b.rotation.z = x > 0 ? -Math.PI / 2.3 : Math.PI / 2.3; head.add(b); }); head.add(mesh(new THREE.SphereGeometry(0.08, 12, 10), mat('#ec4899', cfg), 0, 0.52 * hs, 0.2)); }
-    if (kind === 'antenna') { head.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8), mat('#94a3b8', cfg, { noEmissive: true }), 0, 0.72 * hs, 0)); head.add(mesh(new THREE.SphereGeometry(0.1, 14, 12), mat('#22d3ee', cfg, { emissive: '#22d3ee' }), 0, 1.0 * hs, 0)); }
-    if (kind === 'earrings') [-0.54, 0.54].forEach(x => { const e = mesh(new THREE.TorusGeometry(0.075, 0.022, 8, 18), metalM, x * hs, -0.24 * hs, 0); e.rotation.y = Math.PI / 2; head.add(e); head.add(mesh(new THREE.SphereGeometry(0.045, 10, 8), metalM, x * hs, -0.34 * hs, 0)); });
-    if (kind === 'necklace') { const n = mesh(new THREE.TorusGeometry(0.3, 0.035, 10, 26), metalM, 0, 1.2, 0.08); n.rotation.x = 1.25; torso.add(n); torso.add(mesh(new THREE.OctahedronGeometry(0.09), mat('#22d3ee', cfg, { emissive: '#22d3ee' }), 0, 0.98, 0.4)); }
-    if (kind === 'watch' && parts.armL) { const w = mesh(new THREE.CylinderGeometry(limbR * 1.3, limbR * 1.3, 0.1, 18), metalM, 0, -0.8, 0); parts.armL.add(w); const face = mesh(new THREE.CylinderGeometry(limbR * 0.85, limbR * 0.85, 0.04, 18), darkM, 0, -0.8, limbR * 1.05); face.rotation.x = Math.PI / 2; parts.armL.add(face); }
-    if (kind === 'scarf') { const scarfM = mat(cfg.scarfColor || '#dc2626', cfg); const sg = new THREE.Group(); sg.position.set(0, 1.28, 0.02); const band = mesh(new THREE.TorusGeometry(0.3, 0.095, 12, 24), scarfM, 0, 0, 0); band.rotation.x = Math.PI / 2; sg.add(band); sg.add(mesh(new THREE.BoxGeometry(0.2, 0.55, 0.06), scarfM, 0.17, -0.32, 0.34)); torso.add(sg); parts.scarf = sg; }
-    if (kind === 'bag') { const bg3 = new THREE.Group(); bg3.position.set(0.54, -0.02, 0.02); const bm = mat(cfg.bagColor || '#92400e', cfg); bg3.add(mesh(new THREE.BoxGeometry(0.36, 0.44, 0.2), bm, 0, 0, 0)); bg3.add(mesh(new THREE.BoxGeometry(0.38, 0.16, 0.22), darkM, 0, 0.2, 0)); bg3.add(mesh(new THREE.BoxGeometry(0.12, 0.08, 0.04), metalM, 0, 0.06, 0.12)); hips.add(bg3); parts.bag = bg3; const strap = mesh(new THREE.BoxGeometry(0.07, 1.15, 0.03), bm, 0.05, 0.72, 0.44); strap.rotation.z = -0.55; torso.add(strap); }
+    if (kind === 'headphones') {
+      const band = M(new THREE.TorusGeometry(0.56 * hs, 0.07, 10, 24, Math.PI), darkM, 0, 0.14, 0); head.add(band);
+      [-0.55, 0.55].forEach(ax => {
+        const cup = M(new THREE.CylinderGeometry(0.17, 0.17, 0.14, 18), darkM, ax * hs, 0.18, 0); cup.rotation.z = Math.PI / 2; head.add(cup);
+        const pad = M(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 16), mat('#22d3ee', cfg, { emissive: '#22d3ee' }), ax * 1.18 * hs, 0.18, 0); pad.rotation.z = Math.PI / 2; head.add(pad);
+      });
+    }
+    if (kind === 'glasses' || kind === 'sunglasses') {
+      const gm = kind === 'glasses' ? darkM : mat('#111827', cfg, { noEmissive: true, roughness: 0.15 });
+      [-0.19, 0.19].forEach(ex => head.add(M(new THREE.TorusGeometry(0.135, 0.026, 8, 20), gm, ex * hs, 0.24, 0.52 * hs)));
+      head.add(M(new THREE.BoxGeometry(0.17, 0.04, 0.04), gm, 0, 0.25, 0.52 * hs));
+    }
+    if (kind === 'cap') {
+      head.add(M(new THREE.SphereGeometry(0.55 * hs, 24, 14, 0, Math.PI * 2, 0, 1.3), outfitM, 0, 0.3 * hs, 0));
+      const brim = M(new THREE.CylinderGeometry(0.34, 0.38, 0.05, 20), outfitM, 0, 0.42 * hs, 0.55 * hs); brim.scale.set(1, 1, 1.4); head.add(brim);
+    }
+    if (kind === 'crown') {
+      head.add(M(new THREE.CylinderGeometry(0.34 * hs, 0.38 * hs, 0.22, 8), metalM, 0, 0.62 * hs, 0));
+      for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; head.add(M(new THREE.ConeGeometry(0.07, 0.2, 4), metalM, Math.cos(a) * 0.32 * hs, 0.8 * hs, Math.sin(a) * 0.32 * hs)); }
+      head.add(M(new THREE.OctahedronGeometry(0.07), mat('#22d3ee', cfg, { emissive: '#22d3ee' }), 0, 0.62 * hs, 0.38 * hs));
+    }
+    if (kind === 'bow') {
+      [-0.16, 0.16].forEach(bx => { const b = M(new THREE.ConeGeometry(0.13, 0.3, 4), mat('#ec4899', cfg), bx * hs, 0.62 * hs, 0.2); b.rotation.z = bx > 0 ? -Math.PI / 2.3 : Math.PI / 2.3; head.add(b); });
+      head.add(M(new THREE.SphereGeometry(0.08, 12, 10), mat('#ec4899', cfg), 0, 0.62 * hs, 0.22));
+    }
+    if (kind === 'antenna') {
+      head.add(M(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8), mat('#94a3b8', cfg, { noEmissive: true }), 0, 0.8 * hs, 0));
+      head.add(M(new THREE.SphereGeometry(0.1, 14, 12), mat('#22d3ee', cfg, { emissive: '#22d3ee' }), 0, 1.08 * hs, 0));
+    }
+    if (kind === 'earrings') [-0.54, 0.54].forEach(ex => {
+      const e = M(new THREE.TorusGeometry(0.075, 0.022, 8, 18), metalM, ex * hs, 0.02 * hs, 0); e.rotation.y = Math.PI / 2; head.add(e);
+      head.add(M(new THREE.SphereGeometry(0.045, 10, 8), metalM, ex * hs, -0.1 * hs, 0));
+    });
+    if (kind === 'necklace') {
+      const n = M(new THREE.TorusGeometry(0.3, 0.035, 10, 26), metalM, 0, 1.24, 0.1); n.rotation.x = 1.3; torso.add(n);
+      torso.add(M(new THREE.OctahedronGeometry(0.09), mat('#22d3ee', cfg, { emissive: '#22d3ee' }), 0, 1.0, 0.42));
+    }
+    if (kind === 'watch' && parts.armL) {
+      parts.armL.add(M(new THREE.CylinderGeometry(limbR * 1.32, limbR * 1.32, 0.1, 18), metalM, 0, -0.82, 0));
+      const face = M(new THREE.CylinderGeometry(limbR * 0.85, limbR * 0.85, 0.04, 18), darkM, 0, -0.82, limbR * 1.08); face.rotation.x = Math.PI / 2; parts.armL.add(face);
+    }
+    if (kind === 'scarf') {
+      const sm = mat(cfg.scarfColor || '#dc2626', cfg);
+      const sg = new THREE.Group(); sg.position.set(0, 1.3, 0.02);
+      const band = M(new THREE.TorusGeometry(0.3, 0.095, 12, 24), sm, 0, 0, 0); band.rotation.x = Math.PI / 2; sg.add(band);
+      sg.add(M(new THREE.BoxGeometry(0.2, 0.55, 0.06), sm, 0.17, -0.32, 0.34));
+      torso.add(sg); parts.scarf = sg;
+    }
+    if (kind === 'bag') {
+      const bm = mat(cfg.bagColor || '#92400e', cfg);
+      const bg3 = new THREE.Group(); bg3.position.set(0.56, 0.0, 0.02);
+      bg3.add(M(new THREE.BoxGeometry(0.36, 0.44, 0.2), bm, 0, 0, 0));
+      bg3.add(M(new THREE.BoxGeometry(0.38, 0.16, 0.22), darkM, 0, 0.2, 0));
+      bg3.add(M(new THREE.BoxGeometry(0.12, 0.08, 0.04), metalM, 0, 0.06, 0.12));
+      hips.add(bg3); parts.bag = bg3;
+      const strap = M(new THREE.BoxGeometry(0.07, 1.15, 0.03), bm, 0.05, 0.72, 0.46); strap.rotation.z = -0.55; torso.add(strap);
+    }
   }
-  const enabledAcc = [...new Set([cfg.accessory && cfg.accessory !== 'none' ? cfg.accessory : null, ...(cfg.acc || [])].filter(Boolean))];
-  enabledAcc.forEach(addAcc);
-  // prop in right hand
-  const hand = new THREE.Group(); hand.position.set(0, -1.02, 0); parts.armR.add(hand);
-  if (cfg.prop === 'mic') { const g = new THREE.Group(); g.add(mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.42, 10), darkM, 0, -0.1, 0.1)); g.add(mesh(new THREE.SphereGeometry(0.13, 16, 12), mat('#334155', cfg), 0, 0.16, 0.1)); hand.add(g); }
-  if (cfg.prop === 'gamepad') { const g = new THREE.Group(); g.add(mesh(new THREE.BoxGeometry(0.62, 0.3, 0.16), darkM, 0, 0, 0.12)); [[-0.16, '#22d3ee'], [0.16, '#f472b6'], [0.26, '#facc15']].forEach(([x, c], i) => g.add(mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 12), mat(c, cfg), x, 0.05 - i * 0.05, 0.22)).children); hand.add(g); }
-  if (cfg.prop === 'camera') { const g = new THREE.Group(); g.add(mesh(new THREE.BoxGeometry(0.5, 0.34, 0.22), darkM, 0, 0, 0.14)); const lens = mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.16, 18), mat('#0ea5e9', cfg), 0, 0, 0.32); lens.rotation.x = Math.PI / 2; g.add(lens); hand.add(g); }
-  if (cfg.prop === 'sword') { const g = new THREE.Group(); const blade = mesh(new THREE.ConeGeometry(0.09, 0.95, 4), mat('#e2e8f0', cfg), 0, 0.45, 0.15); blade.rotation.x = 0.5; g.add(blade); g.add(mesh(new THREE.BoxGeometry(0.42, 0.07, 0.1), mat('#f59e0b', cfg), 0, -0.02, 0.15)); g.add(mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.28, 10), mat('#7c2d12', cfg, { noEmissive: true }), 0, -0.18, 0.15)); hand.add(g); }
-  if (cfg.prop === 'star') hand.add(mesh(new THREE.OctahedronGeometry(0.22), mat('#facc15', cfg, { emissive: '#facc15' }), 0, 0.18, 0.12));
-  if (cfg.prop === 'skateboard') { const b = mesh(new THREE.BoxGeometry(1.15, 0.07, 0.36), mat('#f97316', cfg), 0.1, -1.18, 0.3); parts.armR.parent.add(b); /* attached near feet via torso group coords */ b.position.set(0.3, -1.40, 0.2); [-0.35, 0.35].forEach(x => { const w = mesh(new THREE.SphereGeometry(0.09, 12, 10), darkM, 0.3 + x, -1.41, 0.2); parts.armR.parent.add(w); }); }
-  root.scale.setScalar(cfg.height);
-  // pro-editor node identities (outliner / gizmo / raycast selection)
+  [...new Set([cfg.accessory && cfg.accessory !== 'none' ? cfg.accessory : null, ...(cfg.acc || [])].filter(Boolean))].forEach(addAcc);
+
+  /* prop in right hand */
+  if (cfg.prop && cfg.prop !== 'none') {
+    const propM = mat('#334155', cfg);
+    if (cfg.prop === 'mic') {
+      const g = new THREE.Group();
+      g.add(M(new THREE.CylinderGeometry(0.035, 0.045, 0.34, 10), propM, 0, -0.1, 0));
+      g.add(M(new THREE.SphereGeometry(0.09, 16, 12), mat('#64748b', cfg), 0, 0.14, 0));
+      handR.add(g);
+    }
+    if (cfg.prop === 'gamepad') {
+      const g = new THREE.Group();
+      g.add(M(new THREE.BoxGeometry(0.36, 0.16, 0.1), mat('#7c3aed', cfg), 0, 0, 0));
+      g.add(M(new THREE.SphereGeometry(0.045, 10, 8), mat('#22d3ee', cfg, { emissive: '#22d3ee' }), -0.09, 0.02, 0.07));
+      g.add(M(new THREE.SphereGeometry(0.04, 10, 8), mat('#f43f5e', cfg), 0.1, 0.03, 0.07));
+      handR.add(g);
+    }
+    if (cfg.prop === 'camera') {
+      const g = new THREE.Group();
+      g.add(M(new THREE.BoxGeometry(0.34, 0.22, 0.16), mat('#111827', cfg), 0, 0, 0));
+      const lens = M(new THREE.CylinderGeometry(0.09, 0.1, 0.12, 18), mat('#0f172a', cfg, { roughness: 0.15 }), 0, 0, 0.14); lens.rotation.x = Math.PI / 2; g.add(lens);
+      handR.add(g);
+    }
+    if (cfg.prop === 'sword') {
+      const g = new THREE.Group();
+      const blade = M(new THREE.BoxGeometry(0.09, 0.85, 0.025), mat('#cbd5e1', cfg, { roughness: 0.2 }), 0, 0.55, 0); g.add(blade);
+      g.add(M(new THREE.BoxGeometry(0.3, 0.06, 0.06), metalM, 0, 0.12, 0));
+      g.add(M(new THREE.CylinderGeometry(0.035, 0.035, 0.24, 10), mat('#78350f', cfg), 0, -0.02, 0));
+      g.rotation.z = 0.5; handR.add(g);
+    }
+    if (cfg.prop === 'star') {
+      const star = M(new THREE.OctahedronGeometry(0.18), mat('#facc15', cfg, { emissive: '#facc15' }), 0, 0.15, 0);
+      star.scale.set(1, 1.3, 0.5); handR.add(star);
+    }
+    if (cfg.prop === 'skateboard') {
+      const g = new THREE.Group();
+      const board = M(new THREE.BoxGeometry(0.85, 0.06, 0.26), mat('#dc2626', cfg), 0, 0, 0); g.add(board);
+      [-0.28, 0.28].forEach(wx => { const w = M(new THREE.SphereGeometry(0.07, 12, 10), darkM, wx, -0.07, 0); g.add(w); });
+      g.position.set(0.15, -0.28, 0.1); g.rotation.z = 0.35; handR.add(g);
+    }
+  }
+
   const nodeMap = { root, head: parts.head, torso: parts.torso, hips: parts.hips, armL: parts.armL, armR: parts.armR, legL: parts.legL, legR: parts.legR, jacket: parts.jacket, cape: parts.cape, skirt: parts.skirt, belt: parts.belt, scarf: parts.scarf, bag: parts.bag };
-  Object.entries(nodeMap).forEach(([id, obj]) => { if (obj) obj.userData.nodeId = id; });
+  Object.entries(nodeMap).forEach(([id, o]) => { if (o) o.userData.nodeId = id; });
   return { group: root, parts, nodeMap };
 }
 
 function applyPose(parts, cfg, t) {
   const { armL, armR, legL, legR, head, torso, hips } = parts;
-  if (!armL) return;
-  armL.rotation.set(0, 0, 0.22); armR.rotation.set(0, 0, -0.22); legL.rotation.set(0, 0, 0.07); legR.rotation.set(0, 0, -0.07);
+  if (!armL || !head) return;
+  armL.rotation.set(0, 0, 0.22); armR.rotation.set(0, 0, -0.22);
+  legL.rotation.set(0, 0, 0.07); legR.rotation.set(0, 0, -0.07);
   head.rotation.set(0, 0, 0); hips.position.y = 1.32; torso.rotation.set(0, 0, 0);
   const s = Math.sin(t * 2.2), s2 = Math.sin(t * 4.4);
   switch (cfg.pose) {
@@ -268,7 +413,7 @@ function applyPose(parts, cfg, t) {
     case 'hero': armR.rotation.z = -3.0; armL.rotation.z = 0.7; legL.rotation.z = 0.3; legR.rotation.z = -0.3; hips.position.y = 1.38 + Math.sin(t * 2) * 0.03; head.rotation.x = -0.08; break;
     case 'talk': armR.rotation.x = -0.9 + Math.sin(t * 3.2) * 0.25; armR.rotation.z = -0.5; head.rotation.y = Math.sin(t * 1.6) * 0.14; head.rotation.z = Math.sin(t * 3.2) * 0.05; hips.position.y = 1.32 + Math.sin(t * 3.2) * 0.025; break;
     case 'sleep': head.rotation.z = 0.32 + Math.sin(t * 0.9) * 0.07; head.rotation.x = 0.22; armL.rotation.z = 0.12; armR.rotation.z = -0.12; torso.rotation.x = 0.07; hips.position.y = 1.31 + Math.sin(t * 0.9) * 0.02; break;
-    case 'spin': /* handled by turntable via pose flag */ armL.rotation.z = 1.4; armR.rotation.z = -1.4; hips.position.y = 1.34 + Math.abs(Math.sin(t * 4)) * 0.06; break;
+    case 'spin': armL.rotation.z = 1.4; armR.rotation.z = -1.4; hips.position.y = 1.34 + Math.abs(Math.sin(t * 4)) * 0.06; break;
     default: hips.position.y = 1.32 + Math.sin(t * 2.2) * 0.035; armL.rotation.x = Math.sin(t * 2.2) * 0.08; armR.rotation.x = -Math.sin(t * 2.2) * 0.08;
   }
   const rig = cfg.rig || {};
@@ -277,23 +422,63 @@ function applyPose(parts, cfg, t) {
   legL.rotation.z += rig.legSpread || 0; legR.rotation.z -= rig.legSpread || 0;
   torso.rotation.x += rig.spineBend || 0; torso.rotation.z += (rig.spineBend || 0) * 0.4;
   hips.position.y -= (rig.crouch || 0) * 0.45;
-  const wind = cfg.clothWind ?? 1;
-  if (parts.cape) { parts.cape.rotation.x = 0.14 * wind + Math.sin(t * 2.7) * 0.1 * wind + Math.abs(Math.sin(t * 5.2)) * 0.08 * wind; parts.cape.rotation.z = Math.sin(t * 2.2) * 0.05 * wind; }
+  const wind = cfg.clothWind != null ? cfg.clothWind : 1;
+  if (parts.cape) { parts.cape.rotation.x = 0.14 * wind + Math.sin(t * 2.7) * 0.1 * wind; parts.cape.rotation.z = Math.sin(t * 2.2) * 0.05 * wind; }
   if (parts.skirt) { parts.skirt.rotation.x = Math.sin(t * 3.1) * 0.06 * wind; parts.skirt.rotation.z = Math.sin(t * 2.4) * 0.07 * wind; }
   if (parts.scarf) parts.scarf.rotation.x = Math.sin(t * 2.9) * 0.1 * wind;
   if (parts.bag) parts.bag.rotation.x = Math.sin(t * 2.3) * 0.07 * wind;
 }
 
-/* ---------------- Studio component ---------------- */
+const REACT = {
+  poke: { dur: 700, emoji: '💖', tint: '#f9a8d4' }, tickle: { dur: 1200, emoji: '😆', tint: '#fde68a' },
+  hug: { dur: 1000, emoji: '🫶', tint: '#fca5a5' }, hop: { dur: 800, emoji: '⭐', tint: '#facc15' },
+  wave: { dur: 1400, emoji: '👋', tint: '#67e8f9' }, spin: { dur: 1100, emoji: '✨', tint: '#c4b5fd' },
+  tear: { dur: 900, emoji: '✂️', tint: '#fca5a5' },
+};
+const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+
+export function random3D(base = {}) {
+  return {
+    ...CHAR3D_DEFAULT, ...base,
+    name: rnd(['Nova-3D', 'Zed-3D', 'Luna-3D', 'Rio-3D', 'Mika-3D', 'Onyx-3D', 'Sora-3D']),
+    species: rnd(['human', 'human', 'chibi', 'robot', 'creature', 'alien', 'fox']),
+    skin: rnd(SWATCHES.skin), hairStyle: rnd(['spiky', 'bob', 'bun', 'mohawk', 'twin', 'long', 'caphair']),
+    hairColor: rnd(SWATCHES.hair), outfit: rnd(['hoodie', 'suit', 'jersey', 'dress', 'armor', 'spacesuit']),
+    outfitColor: rnd(SWATCHES.outfit), accessory: rnd(['none', 'headphones', 'glasses', 'sunglasses', 'cap', 'crown', 'bow', 'antenna']),
+    prop: rnd(['none', 'mic', 'gamepad', 'camera', 'star', 'sword', 'skateboard']),
+    pose: rnd(POSES), finish: rnd(['matte', 'matte', 'glossy', 'metallic', 'clay']),
+    light: rnd(['studio', 'studio', 'neon', 'sunset', 'noir']), backdrop: rnd(['#171736', '#0b1026', '#2b1030', '#052e16', '#3b1d0a', '#101a3a']),
+    height: +(0.8 + Math.random() * 0.45).toFixed(2), headScale: +(0.8 + Math.random() * 0.6).toFixed(2),
+    shoulder: +(0.75 + Math.random() * 0.5).toFixed(2), limb: +(0.7 + Math.random() * 0.6).toFixed(2),
+    belly: +(0.85 + Math.random() * 0.4).toFixed(2), chest: +(0.85 + Math.random() * 0.35).toFixed(2),
+    shoeColor: rnd(SWATCHES.hair), skinTex: rnd(['natural', 'natural', 'freckles', 'scales', 'stripes', 'panels', 'glitter']),
+    skinDetail: +(0.2 + Math.random() * 0.8).toFixed(2), cheek: +(0.3 + Math.random() * 1.4).toFixed(2),
+    bottomStyle: rnd(['pants', 'pants', 'shorts', 'skirt']), bottomColor: rnd(SWATCHES.outfit),
+    jacket: Math.random() > 0.55, jacketColor: rnd(SWATCHES.outfit), hood: Math.random() > 0.7,
+    belt: Math.random() > 0.5, cape: Math.random() > 0.75, capeColor: rnd(['#dc2626', '#7c3aed', '#2563eb', '#111827', '#b45309']),
+    clothWind: +(0.3 + Math.random() * 1.6).toFixed(2),
+    quality: rnd(['draft', 'balanced', 'balanced', 'ultra']), envMap: Math.random() > 0.3, exposure: +(0.85 + Math.random() * 0.6).toFixed(2),
+    physics: rnd(['natural', 'cartoon', 'firm', 'jelly']), jiggle: +(0.5 + Math.random() * 1.5).toFixed(2), bounce: +(0.5 + Math.random() * 1.3).toFixed(2),
+    sleeveStyle: rnd(['long', 'long', 'short', 'none']), collar: rnd(['crew', 'turtleneck', 'none']),
+    shoeStyle: rnd(['sneakers', 'boots', 'heels']), pattern: rnd(['solid', 'solid', 'stripes', 'checker', 'camo', 'stars']),
+    gloves: Math.random() > 0.65,
+    acc: [...new Set(Array.from({ length: Math.floor(Math.random() * 4) }, () => rnd(['headphones', 'glasses', 'sunglasses', 'cap', 'crown', 'bow', 'earrings', 'necklace', 'watch', 'scarf', 'bag'])))],
+    metal: rnd(['gold', 'silver', 'rose']), scarfColor: rnd(SWATCHES.outfit), bagColor: rnd(SWATCHES.outfit),
+    rig: { headTilt: +(Math.random() * 0.3 - 0.15).toFixed(2), headTurn: +(Math.random() * 0.5 - 0.25).toFixed(2), armL: +(Math.random() * 0.4 - 0.2).toFixed(2), armR: +(Math.random() * 0.4 - 0.2).toFixed(2), legSpread: +(Math.random() * 0.2).toFixed(2), spineBend: +(Math.random() * 0.2 - 0.1).toFixed(2), crouch: +(Math.random() * 0.3).toFixed(2) },
+    camFov: rnd([35, 50, 50, 65]), bloom: rnd([0, 0, 0.45, 0.8]), dof: Math.random() > 0.8, partMats: {},
+  };
+}
+
+/* ================= STUDIO ================= */
 export default function Character3DStudio({ say, onSendToStage }) {
   const mountRef = useRef(null), apiRef = useRef({});
-  const [cfg, setCfg] = useState(() => { try { return { ...CHAR3D_DEFAULT, ...(JSON.parse(localStorage.getItem('lively_char3d') || '{}')) }; } catch { return CHAR3D_DEFAULT; } });
-  const [cast, setCast] = useState(() => { try { return JSON.parse(localStorage.getItem('lively_cast3d') || '[]'); } catch { return []; } });
+  const [cfg, setCfg] = useState(() => { try { return { ...CHAR3D_DEFAULT, ...(JSON.parse(localStorage.getItem('lively_char3d_v7') || '{}')) }; } catch { return CHAR3D_DEFAULT; } });
+  const [cast, setCast] = useState(() => { try { return JSON.parse(localStorage.getItem('lively_cast3d_v7') || '[]'); } catch { return []; } });
   const [turntable, setTurntable] = useState(true);
   const [wireframe, setWireframe] = useState(false);
   const [showGround, setShowGround] = useState(true);
   const [viewLabel, setViewLabel] = useState('¾ View');
-  const [touchLabel, setTouchLabel] = useState('👆 Tap the character — head, torso, arms & legs all react!');
+  const [touchLabel, setTouchLabel] = useState('👆 Tap the character — parts react & select');
   const [selNode, setSelNode] = useState('root');
   const [gizmoMode, setGizmoMode] = useState('translate');
   const [gizmoSpace, setGizmoSpace] = useState('world');
@@ -302,302 +487,60 @@ export default function Character3DStudio({ say, onSendToStage }) {
   const [tlTime, setTlTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const TL_DUR = 8;
-  const stateRef = useRef({ cfg, turntable, wireframe, showGround });
+
+  const stateRef = useRef({});
   stateRef.current = { cfg, turntable, wireframe, showGround, selNode, gizmoMode, gizmoSpace, gizmoOn, keys, tlTime, playing };
-  useEffect(() => localStorage.setItem('lively_char3d', JSON.stringify(cfg)), [cfg]);
-  const set = p => setCfg(c => ({ ...c, ...p }));
+  useEffect(() => { try { localStorage.setItem('lively_char3d_v7', JSON.stringify(cfg)); } catch {} }, [cfg]);
+  const set = (patch) => setCfg(c => ({ ...c, ...patch }));
 
   useEffect(() => {
     const mount = mountRef.current; if (!mount) return;
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false });
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     mount.appendChild(renderer.domElement);
+    const el = renderer.domElement;
+    el.style.cursor = 'grab'; el.style.touchAction = 'none'; el.style.display = 'block'; el.style.width = '100%'; el.style.height = '100%';
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#171736');
+    scene.fog = new THREE.Fog(new THREE.Color('#171736'), 14, 30);
+    const camera = new THREE.PerspectiveCamera(50, 1.2, 0.1, 100);
+    const orbit = { theta: 0.65, phi: 1.12, radius: 6.4, target: new THREE.Vector3(0, 1.25, 0) };
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = envTex; if ('environmentIntensity' in scene) scene.environmentIntensity = 0.55;
-    renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab';
+    scene.environment = envTex;
 
-    const orbit = { theta: 0.65, phi: 1.12, radius: 7.4, target: new THREE.Vector3(0, 1.75, 0) };
     const lightGroup = new THREE.Group(); scene.add(lightGroup);
-    const ground = new THREE.Group(); scene.add(ground);
-    const groundDisc = new THREE.Mesh(new THREE.CircleGeometry(3.4, 48), new THREE.MeshStandardMaterial({ color: 0x23234d, roughness: 0.95 }));
-    groundDisc.rotation.x = -Math.PI / 2; groundDisc.receiveShadow = true; ground.add(groundDisc);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.015, 8, 80), new THREE.MeshBasicMaterial({ color: 0x22d3ee }));
-    ring.rotation.x = Math.PI / 2; ring.position.y = 0.012; ground.add(ring);
+    function applyLights(kind) {
+      while (lightGroup.children.length) { const c = lightGroup.children[0]; lightGroup.remove(c); }
+      const add = (l) => lightGroup.add(l);
+      if (kind === 'studio') { add(new THREE.AmbientLight(0xffffff, 0.5)); const k = new THREE.DirectionalLight(0xffffff, 2.4); k.position.set(4, 7, 5); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); k.shadow.bias = -0.0004; add(k); const f = new THREE.DirectionalLight(0xbfdbfe, 0.7); f.position.set(-5, 3, 2); add(f); const r = new THREE.DirectionalLight(0xd8c690, 0.9); r.position.set(0, 4, -6); add(r); }
+      if (kind === 'neon') { add(new THREE.AmbientLight(0x334155, 0.7)); const p = new THREE.PointLight(0xec4899, 60, 30); p.position.set(-5, 3, 3); add(p); const c = new THREE.PointLight(0x22d3ee, 60, 30); c.position.set(5, 2.5, 3); add(c); const t = new THREE.PointLight(0xa78bfa, 40, 30); t.position.set(0, 5, -4); add(t); }
+      if (kind === 'sunset') { add(new THREE.AmbientLight(0xffedd5, 0.5)); const s = new THREE.DirectionalLight(0xfb923c, 2.8); s.position.set(-6, 3.5, 3); s.castShadow = true; s.shadow.bias = -0.0004; add(s); const f = new THREE.DirectionalLight(0xf9a8d4, 0.8); f.position.set(5, 2, -3); add(f); }
+      if (kind === 'noir') { add(new THREE.AmbientLight(0xffffff, 0.12)); const k = new THREE.DirectionalLight(0xffffff, 3.2); k.position.set(3, 7, 2); k.castShadow = true; k.shadow.bias = -0.0004; add(k); }
+    }
+    const ground = M(new THREE.CylinderGeometry(3.4, 3.4, 0.08, 48), new THREE.MeshStandardMaterial({ color: 0x17152a, roughness: 0.9 }), 0, -0.04, 0);
+    ground.castShadow = false; scene.add(ground);
+
     let char = null, parts = null, nodeMap = {};
     const nodeXforms = {}, baseXforms = {};
     let tc = null, composer = null, bloomPass = null, bokehPass = null, userRootRotY = 0;
 
-    function applyLights(kind) {
-      while (lightGroup.children.length) { const c = lightGroup.children.pop(); lightGroup.remove(c); }
-      const add = (l) => lightGroup.add(l);
-      if (kind === 'studio') { add(new THREE.AmbientLight(0xffffff, 0.55)); const k = new THREE.DirectionalLight(0xffffff, 2.2); k.position.set(4, 7, 5); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); add(k); const f = new THREE.DirectionalLight(0xbfdbfe, 0.7); f.position.set(-5, 3, 2); add(f); const r = new THREE.DirectionalLight(0xc4b5fd, 0.9); r.position.set(0, 4, -6); add(r); }
-      if (kind === 'neon') { add(new THREE.AmbientLight(0x334155, 0.7)); const p = new THREE.PointLight(0xec4899, 60, 30); p.position.set(-5, 3, 3); add(p); const c = new THREE.PointLight(0x22d3ee, 60, 30); c.position.set(5, 2.5, 3); add(c); const t = new THREE.PointLight(0xa78bfa, 40, 30); t.position.set(0, 5, -4); add(t); }
-      if (kind === 'sunset') { add(new THREE.AmbientLight(0xffedd5, 0.5)); const s = new THREE.DirectionalLight(0xfb923c, 2.6); s.position.set(-6, 3.5, 3); s.castShadow = true; add(s); const f = new THREE.DirectionalLight(0xf9a8d4, 0.8); f.position.set(5, 2, -3); add(f); }
-      if (kind === 'noir') { add(new THREE.AmbientLight(0xffffff, 0.12)); const k = new THREE.DirectionalLight(0xffffff, 3); k.position.set(3, 7, 2); k.castShadow = true; add(k); }
-    }
-    function applyQuality(q) {
-      const pr = q === 'ultra' ? Math.min(window.devicePixelRatio || 1, 2.5) : q === 'draft' ? 1 : Math.min(window.devicePixelRatio || 1, 1.75);
-      renderer.setPixelRatio(pr);
-      const ss = q === 'ultra' ? 2048 : q === 'draft' ? 512 : 1024;
-      lightGroup.traverse(o => { if (o.isDirectionalLight && o.castShadow) { o.shadow.mapSize.set(ss, ss); if (o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } } });
-      resize();
-    }
-    function rebuild(c) {
-      if (char) { scene.remove(char); char.traverse(o => { o.geometry?.dispose?.(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.map?.dispose?.(); m.dispose?.(); }); }); }
-      const built = buildCharacter(c); char = built.group; parts = built.parts; nodeMap = built.nodeMap || {}; scene.add(char);
-      Object.entries(nodeMap).forEach(([id, o]) => { if (o && o.position) baseXforms[id] = { p: o.position.toArray(), r: o.rotation.toArray(), s: o.scale.toArray() }; });
-      applyStoredXforms(); applyPartMats(c);
-      char.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.wireframe = stateRef.current.wireframe); });
-    }
-    function setCam() {
-      const sp = Math.sin(orbit.phi), x = orbit.radius * sp * Math.sin(orbit.theta), y = orbit.radius * Math.cos(orbit.phi), z = orbit.radius * sp * Math.cos(orbit.theta);
-      camera.position.set(orbit.target.x + x, orbit.target.y + y, orbit.target.z + z); camera.lookAt(orbit.target);
-    }
-    function resize() { const w = mount.clientWidth || 600, h = mount.clientHeight || 500; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (composer) composer.setSize(w, h); }
-    const ro = new ResizeObserver(resize); ro.observe(mount); resize();
-
-    // orbit controls (custom, pointer + pinch + wheel)
-    const pointers = new Map(); let dragging = false, lx = 0, ly = 0, pinchD = 0;
-    const el = renderer.domElement;
-    el.addEventListener('pointerdown', e => { if (tc && tc.dragging) return; pointers.set(e.pointerId, [e.clientX, e.clientY]); dragging = true; lx = e.clientX; ly = e.clientY; el.setPointerCapture(e.pointerId); el.style.cursor = 'grabbing'; });
-    el.addEventListener('pointermove', e => {
-      if (!pointers.has(e.pointerId)) return;
-      pointers.set(e.pointerId, [e.clientX, e.clientY]);
-      if (pointers.size === 2) { const [a, b] = [...pointers.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinchD) orbit.radius = THREE.MathUtils.clamp(orbit.radius * (pinchD / d), 3.2, 14); pinchD = d; return; }
-      if (!dragging) return;
-      orbit.theta -= (e.clientX - lx) * 0.008; orbit.phi = THREE.MathUtils.clamp(orbit.phi - (e.clientY - ly) * 0.006, 0.15, Math.PI - 0.25);
-      lx = e.clientX; ly = e.clientY;
-    });
-    const up = e => { pointers.delete(e.pointerId); pinchD = 0; if (!pointers.size) { dragging = false; el.style.cursor = 'grab'; } };
-    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-    el.addEventListener('wheel', e => { e.preventDefault(); orbit.radius = THREE.MathUtils.clamp(orbit.radius + e.deltaY * 0.01, 3.2, 14); }, { passive: false });
-
-    /* ===== TOUCH INTERACTION: particles, emoji bursts, reactions, raycast taps ===== */
-    const raycaster = new THREE.Raycaster();
-    const bursts = [], sprites = [];
-    let reaction = null, popStart = 0, lastStyleKey = '';
-    const softTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const rg = g.createRadialGradient(32, 32, 2, 32, 32, 30); rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
-    const emojiCache = new Map();
-    const spawnBurst = (point, colorHex) => {
-      const N = 90, pos = new Float32Array(N * 3), vel = [];
-      for (let i = 0; i < N; i++) { pos.set([point.x, point.y, point.z], i * 3);
-        const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1), sp = 0.8 + Math.random() * 2.2;
-        vel.push([Math.sin(ph) * Math.cos(th) * sp, Math.cos(ph) * sp + 1.2, Math.sin(ph) * Math.sin(th) * sp]); }
-      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      const m = new THREE.PointsMaterial({ size: 0.16, map: softTex, color: new THREE.Color(colorHex), transparent: true, depthWrite: false });
-      const pts = new THREE.Points(geo, m); scene.add(pts);
-      bursts.push({ pts, vel, start: performance.now(), life: 950 });
-    };
-    const spawnEmoji = (point, emoji) => {
-      if (!emojiCache.has(emoji)) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.font = '190px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(emoji, 128, 140); emojiCache.set(emoji, new THREE.CanvasTexture(c)); }
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiCache.get(emoji), transparent: true, depthWrite: false }));
-      sp.position.copy(point); sp.scale.set(0.9, 0.9, 1); scene.add(sp);
-      sprites.push({ sp, start: performance.now(), life: 1100 });
-    };
-    const REACT = {
-      poke:  { emoji: '💖', color: '#ec4899', dur: 750,  msg: '💖 Poke! Head squash + heart burst' },
-      tickle:{ emoji: '😆', color: '#facc15', dur: 1200, msg: '😆 Tickle! Giggle wiggle' },
-      hug:   { emoji: '🫶', color: '#fb7185', dur: 1300, msg: '🫶 Hug! Arms wrap in' },
-      hop:   { emoji: '⭐', color: '#22d3ee', dur: 800,  msg: '⭐ Boing! Little hop' },
-      wave:  { emoji: '👋', color: '#a78bfa', dur: 1500, msg: '👋 Wave back!' },
-      spin:  { emoji: '✨', color: '#34d399', dur: 900,  msg: '✨ Spin! 360° twirl' },
-      tear:  { emoji: '✂️', color: '#f8fafc', dur: 900,  msg: '💥 RIP! Torn!' },
-    };
-    /* ===== SPRING PHYSICS: jiggle / bounce secondary motion ===== */
-    const PHYS = { natural: { k: 95, d: 11, jig: 1 }, cartoon: { k: 72, d: 7, jig: 1.5 }, firm: { k: 170, d: 24, jig: 0.35 }, jelly: { k: 52, d: 4.2, jig: 2.1 } };
-    const springs = { squash: { x: 0, v: 0 }, headLag: { x: 0, v: 0 }, chest: { x: 0, v: 0 }, capeLag: { x: 0, v: 0 }, skirtLag: { x: 0, v: 0 } };
-    function springStep(sp, target, k, damp, dt) { sp.v += ((target - sp.x) * k - sp.v * damp) * dt; sp.x += sp.v * dt; sp.x = THREE.MathUtils.clamp(sp.x, -2.2, 2.2); sp.v = THREE.MathUtils.clamp(sp.v, -24, 24); }
-    function jiggleImpulse(amount) { const b = stateRef.current.cfg.bounce ?? 1; springs.squash.v += amount * 5.5 * b; springs.chest.v += amount * 4.5 * b; springs.headLag.v += amount * 2.4 * b; springs.capeLag.v += amount * 2.0; springs.skirtLag.v += amount * 2.0; }
-    const falling = [];
-    function tearGarment(targetPart, point) {
-      if (!char || !parts) return false;
-      const cfgNow = stateRef.current.cfg;
-      const map = { cape: parts.cape, jacket: parts.jacket, skirt: parts.skirt, belt: parts.belt };
-      const colors = { cape: cfgNow.capeColor, jacket: cfgNow.jacketColor, skirt: cfgNow.bottomColor, belt: '#facc15' };
-      const key = (targetPart && map[targetPart]) ? targetPart : (parts.cape ? 'cape' : parts.jacket ? 'jacket' : parts.skirt ? 'skirt' : parts.belt ? 'belt' : null);
-      if (!key) { setTouchLabel('✂️ Nothing to tear — enable a cape, jacket, skirt or belt first!'); return false; }
-      const g = map[key]; const wp = point ? point.clone() : new THREE.Vector3(0, 2 * (cfgNow.height || 1), 0);
-      scene.attach(g);
-      falling.push({ g, vy: 0.4, avx: (Math.random() - 0.5) * 7, avz: (Math.random() - 0.5) * 7, settled: false });
-      // cloth shards
-      for (let i = 0; i < 5; i++) {
-        const shard = new THREE.Mesh(new THREE.PlaneGeometry(0.16 + Math.random() * 0.22, 0.12 + Math.random() * 0.2), new THREE.MeshStandardMaterial({ color: new THREE.Color(colors[key] || '#dc2626'), side: THREE.DoubleSide, roughness: 0.9 }));
-        shard.position.copy(wp).add(new THREE.Vector3((Math.random() - 0.5) * 0.5, Math.random() * 0.3, (Math.random() - 0.5) * 0.5));
-        shard.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3); shard.castShadow = true; scene.add(shard);
-        falling.push({ g: shard, vy: 0.6 + Math.random(), avx: (Math.random() - 0.5) * 12, avz: (Math.random() - 0.5) * 12, settled: false });
-      }
-      if (key === 'cape') parts.cape = null; if (key === 'jacket') parts.jacket = null; if (key === 'skirt') parts.skirt = null; if (key === 'belt') parts.belt = null;
-      spawnBurst(wp, colors[key] || '#f8fafc'); spawnEmoji(wp.clone().add(new THREE.Vector3(0, 0.5, 0)), '✂️');
-      jiggleImpulse(1.25);
-      setTouchLabel(`💥 RIP! The ${key} tore off! Pick a new colour/outfit to restore it.`);
-      return true;
-    }
-    function updateFalling(dt) {
-      for (const f of falling) {
-        if (f.settled) continue;
-        f.vy += 7.5 * dt; f.g.position.y -= f.vy * dt; f.g.rotation.x += f.avx * dt; f.g.rotation.z += f.avz * dt;
-        if (f.g.position.y < 0.09) { f.g.position.y = 0.09; f.settled = true; }
-      }
-    }
-    function applyPhysics(now, dt) {
-      if (!parts) return;
-      const cfgNow = stateRef.current.cfg;
-      const P = PHYS[cfgNow.physics] || PHYS.natural;
-      const jig = (cfgNow.jiggle ?? 1) * P.jig, bnc = cfgNow.bounce ?? 1;
-      const t = now / 1000;
-      const energy = ['dance', 'run', 'jump'].includes(cfgNow.pose) ? 1 : cfgNow.pose === 'wave' ? 0.35 : 0.14;
-      springs.squash.v += Math.cos(t * 7.5) * dt * 2.6 * energy * bnc * (0.5 + jig * 0.4);
-      springs.chest.v += Math.sin(t * 9.2) * dt * 2.0 * energy * bnc * jig;
-      const wind = cfgNow.clothWind ?? 1;
-      for (let i = 0; i < 2; i++) {
-        springStep(springs.squash, 0, P.k, P.d, dt / 2);
-        springStep(springs.chest, Math.sin(t * 9.2) * 0.35 * energy, P.k * 1.25, P.d * 0.9, dt / 2);
-        springStep(springs.headLag, -Math.sin(t * 2.2) * 0.4 * energy, P.k * 0.7, P.d * 0.8, dt / 2);
-        springStep(springs.capeLag, Math.sin(t * 2.7) * 0.5 * wind, P.k * 0.55, P.d * 0.7, dt / 2);
-        springStep(springs.skirtLag, Math.sin(t * 3.1) * 0.4 * wind, P.k * 0.6, P.d * 0.75, dt / 2);
-      }
-      const sq = springs.squash.x * 0.055 * jig, ch = springs.chest.x * 0.05 * jig;
-      if (parts.torso) parts.torso.scale.set(1 + sq + ch, 1 - sq * 0.85, 1 + sq + ch);
-      if (parts.head) { parts.head.rotation.z += springs.headLag.x * 0.16 * jig; parts.head.position.y = 1.78 + springs.squash.x * 0.045 * jig * bnc; }
-      if (parts.cheeks) parts.cheeks.forEach(c => { const b = (cfgNow.cheek ?? 1) * (1 + springs.chest.x * 0.12 * jig); c.scale.set(b, 0.7 * b, 0.4); });
-      if (parts.cape) parts.cape.rotation.x += springs.capeLag.x * 0.22;
-      if (parts.skirt) parts.skirt.rotation.z += springs.skirtLag.x * 0.18;
-      if (parts.armL && parts.armR) { parts.armL.rotation.x += springs.squash.x * 0.05 * jig; parts.armR.rotation.x -= springs.squash.x * 0.05 * jig; }
-    }
-    function triggerReaction(kind, point) {
-      if (!char || !REACT[kind]) return;
-      const p = point || new THREE.Vector3(0, 2.15 * (stateRef.current.cfg.height || 1), 0.75);
-      if (kind === 'tear') { tearGarment(null, point); return; }
-      reaction = { kind, start: performance.now() };
-      jiggleImpulse({ poke: 1, tickle: 1.5, hug: 0.7, hop: 1.7, wave: 0.4, spin: 0.9 }[kind] || 1);
-      spawnBurst(p, REACT[kind].color); spawnEmoji(p.clone().add(new THREE.Vector3(0, 0.55, 0)), REACT[kind].emoji);
-      setTouchLabel(REACT[kind].msg);
-    }
-    function partAt(e) {
-      const r = mount.getBoundingClientRect();
-      const nd = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-      raycaster.setFromCamera(nd, camera);
-      if (!char) return null;
-      const hits = raycaster.intersectObject(char, true);
-      if (!hits.length) return null;
-      let o = hits[0].object;
-      while (o && !(o.name && o.name.startsWith('part:'))) o = o.parent;
-      return { part: o ? o.name.slice(5) : 'torso', point: hits[0].point };
-    }
-    const PART_KIND = { head: 'poke', torso: 'tickle', hips: 'tickle', armL: 'wave', armR: 'wave', legL: 'hop', legR: 'hop', prop: 'spin' };
-    let downInfo = null, lastHoverT = 0, lastHoverPart = '';
-    el.addEventListener('pointerdown', e => { downInfo = { x: e.clientX, y: e.clientY, t: performance.now() }; });
-    el.addEventListener('pointerup', e => {
-      if (!downInfo) return;
-      const moved = Math.hypot(e.clientX - downInfo.x, e.clientY - downInfo.y), dt = performance.now() - downInfo.t; downInfo = null;
-      if (moved < 8 && dt < 400) { const hit = partAt(e); if (hit) { if (stateRef.current.cfg.tearMode) tearGarment(hit.part, hit.point); else triggerReaction(PART_KIND[hit.part] || 'poke', hit.point); } }
-    });
-    el.addEventListener('pointermove', e => {
-      if (e.buttons || performance.now() - lastHoverT < 90) return; lastHoverT = performance.now();
-      const hit = partAt(e);
-      el.style.cursor = hit ? 'pointer' : 'grab';
-      const part = hit ? hit.part : '';
-      if (part !== lastHoverPart) { lastHoverPart = part; if (hit) setTouchLabel(`👆 You're touching the ${part} — tap for a reaction!`); }
-    });
-    function updateFx(now) {
-      for (let i = bursts.length - 1; i >= 0; i--) { const b = bursts[i], age = (now - b.start) / 1000;
-        if (age * 1000 > b.life) { scene.remove(b.pts); b.pts.geometry.dispose(); b.pts.material.dispose(); bursts.splice(i, 1); continue; }
-        const pos = b.pts.geometry.attributes.position;
-        for (let j = 0; j < b.vel.length; j++) { b.vel[j][1] -= 3.2 * 0.016; pos.setXYZ(j, pos.getX(j) + b.vel[j][0] * 0.016, pos.getY(j) + b.vel[j][1] * 0.016, pos.getZ(j) + b.vel[j][2] * 0.016); }
-        pos.needsUpdate = true; b.pts.material.opacity = 1 - age * 1000 / b.life; }
-      for (let i = sprites.length - 1; i >= 0; i--) { const s = sprites[i], k = (now - s.start) / s.life;
-        if (k >= 1) { scene.remove(s.sp); s.sp.material.dispose(); sprites.splice(i, 1); continue; }
-        s.sp.position.y += 0.012; const sc = 0.9 + Math.sin(k * Math.PI) * 0.5; s.sp.scale.set(sc, sc, 1); s.sp.material.opacity = 1 - k * k; }
-    }
-    function applyReaction(now) {
-      if (!char || !parts) return;
-      // outfit-change pop + spin
-      let rotY = 0;
-      const styleKey = `${stateRef.current.cfg.outfit}|${stateRef.current.cfg.bottomStyle}|${stateRef.current.cfg.skinTex}|${stateRef.current.cfg.finish}`;
-      if (lastStyleKey && styleKey !== lastStyleKey) popStart = now;
-      lastStyleKey = styleKey;
-      const pk = popStart ? (now - popStart) / 600 : 2;
-      if (pk < 1) { const e = 1 - Math.pow(1 - pk, 3); rotY += e * Math.PI * 2; const sq = Math.sin(pk * Math.PI) * 0.1; char.scale.set(stateRef.current.cfg.height * (1 + sq), stateRef.current.cfg.height * (1 - sq), stateRef.current.cfg.height * (1 + sq)); }
-      else char.scale.setScalar(stateRef.current.cfg.height);
-      if (reaction) {
-        const R = REACT[reaction.kind], el2 = now - reaction.start, k = el2 / R.dur;
-        if (k >= 1) { reaction = null; if (parts.head) parts.head.scale.set(1, 1, 1); if (parts.cheeks) parts.cheeks.forEach(c => { const base = stateRef.current.cfg.cheek ?? 1; c.scale.set(base, 0.7 * base, 0.4); }); }
-        else {
-          const env = Math.sin(Math.PI * Math.min(1, k));
-          if (reaction.kind === 'poke' && parts.head) { parts.head.scale.set(1 + env * 0.16, 1 - env * 0.22, 1 + env * 0.16); if (parts.cheeks) parts.cheeks.forEach(c => { const b = (stateRef.current.cfg.cheek ?? 1) * (1 + env * 0.9); c.scale.set(b, 0.7 * b, 0.4); }); }
-          if (reaction.kind === 'tickle') { parts.torso.rotation.z = Math.sin(el2 * 0.045) * 0.09 * (1 - k); parts.hips.position.y += Math.abs(Math.sin(el2 * 0.03)) * 0.07 * (1 - k); }
-          if (reaction.kind === 'hug') { parts.armL.rotation.z += env * 1.75; parts.armR.rotation.z -= env * 1.75; parts.head.rotation.z += env * 0.16; }
-          if (reaction.kind === 'hop') parts.hips.position.y += Math.sin(Math.PI * k) * 0.5;
-          if (reaction.kind === 'wave') parts.armR.rotation.z = -2.5 + Math.sin(el2 * 0.012) * 0.55;
-          if (reaction.kind === 'spin') rotY += (1 - Math.pow(1 - k, 3)) * Math.PI * 2;
-        }
-      }
-      char.rotation.y = rotY + userRootRotY;
-    }
-
-    function captureAt(mult) {
-      const w = mount.clientWidth || 800, h = mount.clientHeight || 600;
-      const pr = renderer.getPixelRatio();
-      renderer.setPixelRatio(pr * mult); renderer.setSize(w, h, false);
-      camera.aspect = w / h; camera.updateProjectionMatrix(); setCam(); renderer.render(scene, camera);
-      const tc = document.createElement('canvas'); tc.width = renderer.domElement.width; tc.height = renderer.domElement.height;
-      tc.getContext('2d').drawImage(renderer.domElement, 0, 0);
-      renderer.setPixelRatio(pr); resize();
-      return tc;
-    }
-    apiRef.current = {
-      setView(theta, phi, label) { orbit.theta = theta; orbit.phi = phi; setViewLabel(label); },
-      triggerReaction(kind) { triggerReaction(kind); },
-      selectNode(id) { setSelNode(id); },
-      resetNode(id) { const o = nodeObj(id); const b = baseXforms[id]; if (o && b) { o.position.fromArray(b.p); if (o !== char) o.rotation.fromArray(b.r); else userRootRotY = b.r[1] || 0; o.scale.fromArray(b.s); } delete nodeXforms[id]; },
-      resetAllNodes() { Object.keys(nodeXforms).forEach(id => apiRef.current.resetNode(id)); },
-      addKeyframe(t) {
-        const snap = { t: +t.toFixed(2), rig: { ...(stateRef.current.cfg.rig || {}) }, root: char ? { p: char.position.toArray(), ry: userRootRotY } : { p: [0, 0, 0], ry: 0 } };
-        setKeys(prev => [...prev.filter(k => Math.abs(k.t - t) > 0.01), snap].sort((a, b) => a.t - b.t));
-      },
-      capturePNG() {
-        const q = stateRef.current.cfg.quality;
-        return captureAt(q === 'ultra' ? 2.5 : q === 'draft' ? 1 : 1.6).toDataURL('image/png');
-      },
-      captureWebP() {
-        const q = stateRef.current.cfg.quality;
-        const c = captureAt(q === 'ultra' ? 2.5 : q === 'draft' ? 1 : 1.6);
-        return new Promise(r => c.toBlob(r, 'image/webp', 0.92));
-      },
-      captureTurnaround() {
-        const q = stateRef.current.cfg.quality;
-        const TILE = q === 'ultra' ? 900 : q === 'draft' ? 500 : 700;
-        const saved = orbit.theta; const tiles = [];
-        [0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach(a => { orbit.theta = a; orbit.phi = 1.18; setCam(); renderer.render(scene, camera); const tc = document.createElement('canvas'); tc.width = tc.height = TILE; const gx = tc.getContext('2d'); gx.fillStyle = '#' + new THREE.Color(stateRef.current.cfg.backdrop).getHexString(); gx.fillRect(0,0,TILE,TILE); gx.drawImage(renderer.domElement, 0, 0, TILE, TILE); tiles.push(tc); });
-        orbit.theta = saved;
-        const out = document.createElement('canvas'); out.width = TILE * 4; out.height = TILE; const cx = out.getContext('2d');
-        tiles.forEach((t, i) => { cx.drawImage(t, i * TILE, 0); cx.fillStyle = 'rgba(255,255,255,.95)'; cx.font = `700 ${Math.round(TILE * 0.055)}px Arial`; cx.textAlign = 'center'; cx.fillText(['FRONT', 'SIDE →', '← BACK', 'SIDE'][i], i * TILE + TILE / 2, TILE - TILE * 0.05); });
-        return out.toDataURL('image/png');
-      },
-      exportOBJ() { return new OBJExporter().parse(char); },
-      async exportGLB() {
-        const ex = new GLTFExporter();
-        return new Promise((res, rej) => ex.parse(char, r => res(r), e => rej(e), { binary: true }));
-      }
-    };
-
-    /* ===== PRO EDITOR: transform gizmo, selection, post FX, keyframes ===== */
     function nodeObj(id) { if (!id || id === 'root') return char; if (id === 'lighting') return lightGroup; return (nodeMap && nodeMap[id]) || char; }
     function applyStoredXforms() {
       Object.entries(nodeXforms).forEach(([id, x]) => { const o = nodeObj(id); if (!o) return; o.position.fromArray(x.p); if (o !== char) o.rotation.fromArray(x.r); else userRootRotY = x.r[1] || 0; o.scale.fromArray(x.s); });
     }
     function applyPartMats(c) {
-      const pm = c.partMats || {};
-      Object.entries(pm).forEach(([id, ov]) => {
+      Object.entries(c.partMats || {}).forEach(([id, ov]) => {
         const obj = nodeObj(id); if (!obj || id === 'lighting' || id === 'root') return;
         obj.traverse(o => {
           if (!o.isMesh || !o.material || Array.isArray(o.material)) return;
           const m = o.material.clone(); const fin = ov.finish || 'matte';
-          if (fin === 'glossy') { m.roughness = 0.22; m.metalness = 0.05; }
+          if (fin === 'glossy') { m.roughness = 0.22; m.metalness = 0.05; m.clearcoat = 0.7; }
           else if (fin === 'metallic') { m.roughness = 0.3; m.metalness = 0.95; }
           else if (fin === 'clay') { m.roughness = 1; m.metalness = 0; }
           else if (fin === 'neon') { m.roughness = 0.4; m.metalness = 0.1; m.emissive = new THREE.Color(ov.color || '#bfa05f'); m.emissiveIntensity = 1.15; }
@@ -609,6 +552,265 @@ export default function Character3DStudio({ say, onSendToStage }) {
         });
       });
     }
+    function applyQuality(q) {
+      const pr = q === 'ultra' ? Math.min(window.devicePixelRatio || 1, 2.5) : q === 'draft' ? 1 : Math.min(window.devicePixelRatio || 1, 1.75);
+      renderer.setPixelRatio(pr);
+      const ss = q === 'ultra' ? 2048 : q === 'draft' ? 512 : 1024;
+      lightGroup.traverse(o => { if (o.isDirectionalLight && o.castShadow) { o.shadow.mapSize.set(ss, ss); if (o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } } });
+      if (composer) composer.setPixelRatio(pr);
+      resize();
+    }
+    function rebuild(c) {
+      if (char) { scene.remove(char); char.traverse(o => { o.geometry?.dispose?.(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.map?.dispose?.(); m.bumpMap?.dispose?.(); m.dispose?.(); }); }); }
+      const built = buildCharacter(c);
+      char = built.group; parts = built.parts; nodeMap = built.nodeMap || {};
+      scene.add(char);
+      Object.entries(nodeMap).forEach(([id, o]) => { if (o && o.position) baseXforms[id] = { p: o.position.toArray(), r: o.rotation.toArray(), s: o.scale.toArray() }; });
+      applyStoredXforms(); applyPartMats(c);
+      char.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.wireframe = stateRef.current.wireframe); });
+    }
+    function setCam() {
+      const sp = Math.sin(orbit.phi);
+      camera.position.set(orbit.target.x + orbit.radius * sp * Math.sin(orbit.theta), orbit.target.y + orbit.radius * Math.cos(orbit.phi), orbit.target.z + orbit.radius * sp * Math.cos(orbit.theta));
+      camera.lookAt(orbit.target);
+    }
+    function resize() {
+      const w = mount.clientWidth || 600, h = mount.clientHeight || 500;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+      if (composer) composer.setSize(w, h);
+      setCam();
+    }
+    const ro = new ResizeObserver(resize); ro.observe(mount); resize();
+
+    /* orbit input */
+    const pointers = new Map(); let dragging = false, lx = 0, ly = 0, pinchD = 0, downX = 0, downY = 0;
+    el.addEventListener('pointerdown', e => {
+      downX = e.clientX; downY = e.clientY;
+      if (tc && tc.dragging) return;
+      pointers.set(e.pointerId, [e.clientX, e.clientY]); dragging = true; lx = e.clientX; ly = e.clientY;
+      try { el.setPointerCapture(e.pointerId); } catch {}
+      el.style.cursor = 'grabbing';
+    });
+    el.addEventListener('pointermove', e => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pointers.size === 2) { const [a, b] = [...pointers.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinchD) orbit.radius = THREE.MathUtils.clamp(orbit.radius * (pinchD / d), 3.2, 14); pinchD = d; return; }
+      if (!dragging) return;
+      orbit.theta -= (e.clientX - lx) * 0.008;
+      orbit.phi = THREE.MathUtils.clamp(orbit.phi - (e.clientY - ly) * 0.006, 0.15, Math.PI - 0.25);
+      lx = e.clientX; ly = e.clientY;
+    });
+    const up = e => { pointers.delete(e.pointerId); pinchD = 0; if (!pointers.size) { dragging = false; el.style.cursor = 'grab'; } };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    el.addEventListener('wheel', e => { e.preventDefault(); orbit.radius = THREE.MathUtils.clamp(orbit.radius + e.deltaY * 0.01, 3.2, 14); }, { passive: false });
+
+    /* particles + emoji sprites */
+    const softTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const rg = g.createRadialGradient(32, 32, 2, 32, 32, 30); rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+    const bursts = [], sprites = [], falling = [];
+    function burst(pos, colorHex) {
+      const n = 42, geo = new THREE.BufferGeometry();
+      const arr = new Float32Array(n * 3), vel = [];
+      for (let i = 0; i < n; i++) { arr.set([pos.x, pos.y, pos.z], i * 3); const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1), sp = 0.8 + Math.random() * 1.8; vel.push([sp * Math.sin(ph) * Math.cos(th), sp * Math.cos(ph) + 0.8, sp * Math.sin(ph) * Math.sin(th)]); }
+      geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+      const matP = new THREE.PointsMaterial({ color: new THREE.Color(colorHex), size: 0.09, map: softTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+      const pts = new THREE.Points(geo, matP); scene.add(pts);
+      bursts.push({ pts, vel, t0: performance.now() });
+    }
+    function emojiSprite(emoji, pos) {
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      const g = c.getContext('2d'); g.font = '92px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(emoji, 64, 70);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+      sp.position.copy(pos).add(new THREE.Vector3(0, 0.35, 0)); sp.scale.setScalar(0.55);
+      scene.add(sp); sprites.push({ sp, t0: performance.now() });
+    }
+    function updateFx(now, dt) {
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i], age = (now - b.t0) / 1000;
+        const pos = b.pts.geometry.attributes.position;
+        for (let j = 0; j < b.vel.length; j++) { const v = b.vel[j]; v[1] -= 2.2 * dt; pos.setXYZ(j, pos.getX(j) + v[0] * dt, pos.getY(j) + v[1] * dt, pos.getZ(j) + v[2] * dt); }
+        pos.needsUpdate = true; b.pts.material.opacity = Math.max(0, 1 - age / 0.9);
+        if (age > 0.9) { scene.remove(b.pts); b.pts.geometry.dispose(); b.pts.material.dispose(); bursts.splice(i, 1); }
+      }
+      for (let i = sprites.length - 1; i >= 0; i--) {
+        const s = sprites[i], k = (now - s.t0) / 1100;
+        s.sp.position.y += dt * 0.7; s.sp.scale.setScalar(0.55 + k * 0.3); s.sp.material.opacity = 1 - k;
+        if (k >= 1) { scene.remove(s.sp); s.sp.material.map.dispose(); s.sp.material.dispose(); sprites.splice(i, 1); }
+      }
+      for (let i = falling.length - 1; i >= 0; i--) {
+        const f = falling[i];
+        f.vel.y -= 4.5 * dt;
+        f.obj.position.addScaledVector(f.vel, dt);
+        f.obj.rotation.x += f.spin.x * dt; f.obj.rotation.z += f.spin.z * dt;
+        f.life -= dt;
+        if (f.obj.position.y < -3 || f.life <= 0) { scene.remove(f.obj); falling.splice(i, 1); }
+      }
+    }
+
+    /* spring physics */
+    const springs = { squash: { x: 0, v: 0 }, bounce: { x: 0, v: 0 } };
+    const PHYS_PRESETS = { natural: { k: 90, d: 9 }, cartoon: { k: 60, d: 5 }, firm: { k: 160, d: 16 }, jelly: { k: 45, d: 3.5 } };
+    function springStep(s, dt, preset) {
+      const p = PHYS_PRESETS[preset] || PHYS_PRESETS.natural;
+      const a = -p.k * s.x - p.d * s.v;
+      s.v += a * dt; s.x += s.v * dt;
+    }
+    function impulse(mag = 1) { springs.squash.v += 3.2 * mag; springs.bounce.v += 4.2 * mag; }
+    function applyPhysics(dt) {
+      if (!parts) return;
+      const cfg = stateRef.current.cfg;
+      springStep(springs.squash, dt, cfg.physics); springStep(springs.bounce, dt, cfg.physics);
+      const jig = cfg.jiggle != null ? cfg.jiggle : 1, bnc = cfg.bounce != null ? cfg.bounce : 1;
+      const sq = THREE.MathUtils.clamp(springs.squash.x, -0.6, 0.6) * jig;
+      const bo = THREE.MathUtils.clamp(springs.bounce.x, -0.7, 0.7) * bnc;
+      if (parts.torso) parts.torso.scale.set(1 + sq * 0.14, 1 - sq * 0.1, 1 + sq * 0.14);
+      if (parts.head) { const hs2 = 1 + sq * 0.1; parts.head.scale.set(hs2, 2 - hs2 + (1 - sq * 0.12), hs2); parts.head.scale.y = 1 - sq * 0.12; }
+      if (parts.hips) parts.hips.position.y += bo * 0.07;
+    }
+
+    /* touch reactions + tear */
+    const raycaster = new THREE.Raycaster();
+    let reaction = null, popStart = 0, lastStyleKey = '';
+    function findPartName(obj) {
+      let o = obj;
+      while (o) { if (o.name && o.name.startsWith('part:')) return o.name.slice(5); o = o.parent; }
+      return 'torso';
+    }
+    function worldPosOf(obj) { const v = new THREE.Vector3(); obj.getWorldPosition(v); return v; }
+    function tearGarment(id) {
+      const g = nodeMap[id]; if (!g || g.userData.torn) return false;
+      const clone = g.clone(true);
+      clone.traverse(o => { if (o.isMesh) { o.castShadow = true; if (o.material && o.material.clone) o.material = o.material.clone(); } });
+      const wp = new THREE.Vector3(), wq = new THREE.Quaternion(), ws = new THREE.Vector3();
+      g.getWorldPosition(wp); g.getWorldQuaternion(wq); g.getWorldScale(ws);
+      clone.position.copy(wp); clone.quaternion.copy(wq); clone.scale.copy(ws);
+      scene.add(clone);
+      falling.push({ obj: clone, vel: new THREE.Vector3((Math.random() - 0.5) * 0.6, 0.6, 0.4), spin: { x: 2 + Math.random() * 3, z: (Math.random() - 0.5) * 4 }, life: 3 });
+      g.visible = false; g.userData.torn = true;
+      burst(wp, '#fca5a5');
+      return true;
+    }
+    function triggerReaction(kind) {
+      const now = performance.now();
+      if (kind === 'tear') {
+        const order = ['cape', 'jacket', 'skirt', 'belt'];
+        let done = false;
+        for (const id of order) { if (nodeMap[id] && !nodeMap[id].userData.torn) { done = tearGarment(id); if (done) break; } }
+        reaction = { kind: 'poke', start: now };
+        if (done) { emojiSprite('✂️', worldPosOf(parts.torso || char)); setTouchLabel('✂️ Garment torn! Change outfit to restore.'); }
+        else setTouchLabel('Nothing left to tear — switch outfit to restore clothes 👕');
+        impulse(0.8); return;
+      }
+      reaction = { kind, start: now };
+      impulse(kind === 'hop' ? 1.3 : 0.9);
+      const anchor = parts.head || char;
+      if (anchor) { const p = worldPosOf(anchor); burst(p, REACT[kind].tint); emojiSprite(REACT[kind].emoji, p); }
+      const labels = { poke: '💖 Poke! Squishy!', tickle: '😆 Tickle tickle!', hug: '🫶 Hug received!', hop: '⭐ Boing!', wave: '👋 Hello there!', spin: '✨ Wheee!' };
+      setTouchLabel(labels[kind] || '💖');
+    }
+    function applyReaction(now) {
+      if (!char || !parts) return;
+      const cfg = stateRef.current.cfg;
+      let rotY = 0;
+      const styleKey = `${cfg.outfit}|${cfg.bottomStyle}|${cfg.skinTex}|${cfg.finish}|${cfg.species}`;
+      if (lastStyleKey && styleKey !== lastStyleKey) popStart = now;
+      lastStyleKey = styleKey;
+      const pk = popStart ? (now - popStart) / 600 : 2;
+      if (pk < 1) { const e = 1 - Math.pow(1 - pk, 3); rotY += e * Math.PI * 2; const sq = Math.sin(pk * Math.PI) * 0.1; char.scale.set(cfg.height * (1 + sq), cfg.height * (1 - sq), cfg.height * (1 + sq)); }
+      else char.scale.setScalar(cfg.height);
+      if (reaction) {
+        const R = REACT[reaction.kind], el2 = now - reaction.start, k = el2 / R.dur;
+        if (k >= 1) { reaction = null; if (parts.head) parts.head.scale.set(1, 1, 1); if (parts.cheeks) parts.cheeks.forEach(c => { const b = cfg.cheek != null ? cfg.cheek : 1; c.scale.set(b, 0.7 * b, 0.4); }); }
+        else {
+          const env = Math.sin(Math.PI * Math.min(1, k));
+          if (reaction.kind === 'poke' && parts.head) { parts.head.scale.set(1 + env * 0.16, 1 - env * 0.22, 1 + env * 0.16); if (parts.cheeks) parts.cheeks.forEach(c => { const b = (cfg.cheek != null ? cfg.cheek : 1) * (1 + env * 0.9); c.scale.set(b, 0.7 * b, 0.4); }); }
+          if (reaction.kind === 'tickle') { parts.torso.rotation.z = Math.sin(el2 * 0.045) * 0.09 * (1 - k); parts.hips.position.y += Math.abs(Math.sin(el2 * 0.03)) * 0.07 * (1 - k); }
+          if (reaction.kind === 'hug') { parts.armL.rotation.z += env * 1.75; parts.armR.rotation.z -= env * 1.75; parts.head.rotation.z += env * 0.16; }
+          if (reaction.kind === 'hop') parts.hips.position.y += Math.sin(Math.PI * k) * 0.5;
+          if (reaction.kind === 'wave') parts.armR.rotation.z = -2.5 + Math.sin(el2 * 0.012) * 0.55;
+          if (reaction.kind === 'spin') rotY += (1 - Math.pow(1 - k, 3)) * Math.PI * 2;
+        }
+      }
+      char.rotation.y = rotY + userRootRotY;
+    }
+    el.addEventListener('pointerup', e => {
+      if ((tc && tc.dragging) || !char || !parts) return;
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
+      const rect = el.getBoundingClientRect();
+      const nd = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+      raycaster.setFromCamera(nd, camera);
+      const hits = raycaster.intersectObject(char, true);
+      if (!hits.length) return;
+      let o = hits[0].object;
+      while (o && !o.userData.nodeId) o = o.parent;
+      if (o && o.userData.nodeId) setSelNode(o.userData.nodeId);
+      const part = findPartName(hits[0].object);
+      const p = hits[0].point;
+      if (stateRef.current.cfg.tearMode && ['cape', 'jacket', 'skirt', 'belt'].includes(part)) {
+        if (tearGarment(part)) { setTouchLabel(`✂️ Tore the ${part}!`); emojiSprite('✂️', p); impulse(0.7); return; }
+      }
+      burst(p, '#f9a8d4');
+      const map = { head: 'poke', torso: 'tickle', hips: 'hop', armL: 'wave', armR: 'wave', legL: 'hop', legR: 'hop' };
+      const kind = map[part] || 'poke';
+      reaction = { kind, start: performance.now() };
+      impulse(0.85);
+      emojiSprite(REACT[kind].emoji, p);
+      const pretty = { head: 'head', torso: 'torso', hips: 'hips', armL: 'left arm', armR: 'right arm', legL: 'left leg', legR: 'right leg' };
+      setTouchLabel(`${REACT[kind].emoji} Tap: ${pretty[part] || part} — ${kind}!`);
+    });
+
+    /* exports */
+    function captureAt(mult) {
+      const w = mount.clientWidth || 800, h = mount.clientHeight || 600;
+      const pr = renderer.getPixelRatio();
+      const wasSel = selBox.visible; selBox.visible = false;
+      const wasTc = tc ? tc.visible : false; if (tc) tc.visible = false;
+      renderer.setPixelRatio(pr * mult); renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix(); setCam(); renderer.render(scene, camera);
+      const tc2 = document.createElement('canvas'); tc2.width = renderer.domElement.width; tc2.height = renderer.domElement.height;
+      tc2.getContext('2d').drawImage(renderer.domElement, 0, 0);
+      renderer.setPixelRatio(pr); resize();
+      selBox.visible = wasSel; if (tc) tc.visible = wasTc;
+      return tc2;
+    }
+    apiRef.current = {
+      setView(theta, phi, label) { orbit.theta = theta; orbit.phi = phi; setViewLabel(label); },
+      triggerReaction(kind) { triggerReaction(kind); },
+      selectNode(id) { setSelNode(id); },
+      resetNode(id) {
+        const o = nodeObj(id); const b = baseXforms[id];
+        if (o && b) { o.position.fromArray(b.p); if (o !== char) o.rotation.fromArray(b.r); else userRootRotY = b.r[1] || 0; o.scale.fromArray(b.s); }
+        delete nodeXforms[id];
+      },
+      resetAllNodes() { Object.keys(nodeXforms).forEach(id => apiRef.current.resetNode(id)); },
+      addKeyframe(t) {
+        const snap = { t: +t.toFixed(2), rig: { ...(stateRef.current.cfg.rig || {}) }, root: char ? { p: char.position.toArray(), ry: userRootRotY } : { p: [0, 0, 0], ry: 0 } };
+        setKeys(prev => [...prev.filter(k => Math.abs(k.t - t) > 0.01), snap].sort((a, b) => a.t - b.t));
+      },
+      capturePNG() { const q = stateRef.current.cfg.quality; return captureAt(q === 'ultra' ? 2.5 : q === 'draft' ? 1 : 1.6).toDataURL('image/png'); },
+      captureWebP() { const q = stateRef.current.cfg.quality; const c = captureAt(q === 'ultra' ? 2.5 : q === 'draft' ? 1 : 1.6); return new Promise(r => c.toBlob(r, 'image/webp', 0.95)); },
+      captureTurnaround() {
+        const q = stateRef.current.cfg.quality;
+        const TILE = q === 'ultra' ? 900 : q === 'draft' ? 500 : 700;
+        const saved = orbit.theta; const tiles = [];
+        const wasSel = selBox.visible; selBox.visible = false;
+        [0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach(a => {
+          orbit.theta = a; orbit.phi = 1.18; setCam(); renderer.render(scene, camera);
+          const tc3 = document.createElement('canvas'); tc3.width = tc3.height = TILE;
+          const gx = tc3.getContext('2d'); gx.fillStyle = '#' + new THREE.Color(stateRef.current.cfg.backdrop).getHexString(); gx.fillRect(0, 0, TILE, TILE);
+          gx.drawImage(renderer.domElement, 0, 0, TILE, TILE); tiles.push(tc3);
+        });
+        orbit.theta = saved; selBox.visible = wasSel;
+        const out = document.createElement('canvas'); out.width = TILE * 4; out.height = TILE;
+        const cx = out.getContext('2d');
+        tiles.forEach((t, i) => { cx.drawImage(t, i * TILE, 0); cx.fillStyle = 'rgba(255,255,255,.95)'; cx.font = `700 ${Math.round(TILE * 0.055)}px Arial`; cx.textAlign = 'center'; cx.fillText(['FRONT', 'SIDE →', '← BACK', 'SIDE'][i], i * TILE + TILE / 2, TILE - TILE * 0.05); });
+        return out.toDataURL('image/png');
+      },
+      exportGLB() { const ex = new GLTFExporter(); return ex.parseAsync(char, { binary: true }); },
+      exportOBJ() { const ex = new OBJExporter(); return ex.parse(char); },
+    };
+
+    /* post FX */
     try {
       composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
@@ -618,6 +820,8 @@ export default function Character3DStudio({ say, onSendToStage }) {
       bokehPass.enabled = false;
       composer.addPass(bokehPass);
     } catch (e) { composer = null; }
+
+    /* gizmo */
     try {
       tc = new TransformControls(camera, el);
       tc.size = 0.85;
@@ -629,23 +833,9 @@ export default function Character3DStudio({ say, onSendToStage }) {
         nodeXforms[id] = { p: o.position.toArray(), r: o.rotation.toArray(), s: o.scale.toArray() };
       });
     } catch (e) { tc = null; }
-    const selBox = new THREE.Box3Helper(new THREE.Box3(), 0xbfa05f); selBox.visible = false; scene.add(selBox);
-    // click-to-select node (small movements only, so orbiting still works)
-    let downX = 0, downY = 0;
-    el.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; });
-    el.addEventListener('pointerup', e => {
-      if (tc && tc.dragging) return;
-      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6 || !char) return;
-      const rect = el.getBoundingClientRect();
-      const nd = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-      raycaster.setFromCamera(nd, camera);
-      const hit = raycaster.intersectObject(char, true)[0];
-      if (!hit) return;
-      let o = hit.object;
-      while (o && !o.userData.nodeId) o = o.parent;
-      if (o && o.userData.nodeId) setSelNode(o.userData.nodeId);
-    });
-    // keyboard: W/E/R gizmo modes, X toggle gizmo
+    const selBox = new THREE.Box3Helper(new THREE.Box3(), 0xbfa05f);
+    selBox.visible = false; scene.add(selBox);
+
     const onKey = (e) => {
       const tag = (e.target && e.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -655,6 +845,7 @@ export default function Character3DStudio({ say, onSendToStage }) {
       if (e.key === 'x' || e.key === 'X') setGizmoOn(v => !v);
     };
     window.addEventListener('keydown', onKey);
+
     function keysAt(t) {
       const ks = stateRef.current.keys || [];
       if (!ks.length) return null;
@@ -669,11 +860,11 @@ export default function Character3DStudio({ say, onSendToStage }) {
       return { rig, root: { p: [0, 1, 2].map(i => L(a.root.p[i], b.root.p[i])), ry: L(a.root.ry || 0, b.root.ry || 0) } };
     }
 
-    rebuild(stateRef.current.cfg); applyLights(stateRef.current.cfg.light); applyQuality(stateRef.current.cfg.quality);
-    scene.background = new THREE.Color(stateRef.current.cfg.backdrop);
-    scene.fog = new THREE.Fog(new THREE.Color(stateRef.current.cfg.backdrop), 12, 26);
+    rebuild(stateRef.current.cfg);
+    applyLights(stateRef.current.cfg.light);
+    applyQuality(stateRef.current.cfg.quality);
 
-    let raf, last = performance.now(), lastCfg = '';
+    let raf = 0, last = performance.now(), lastCfg = '';
     const loop = (now) => {
       raf = requestAnimationFrame(loop);
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -681,26 +872,31 @@ export default function Character3DStudio({ say, onSendToStage }) {
       const cfgKey = JSON.stringify(st.cfg) + '|' + st.wireframe + '|' + st.showGround;
       if (cfgKey !== lastCfg) {
         lastCfg = cfgKey;
-        const core = { ...st.cfg }; delete core.light; delete core.backdrop;
-        rebuild(st.cfg); applyLights(st.cfg.light); applyQuality(st.cfg.quality); scene.environment = st.cfg.envMap ? envTex : null;
-        scene.background = new THREE.Color(st.cfg.backdrop); if (scene.fog) scene.fog.color = new THREE.Color(st.cfg.backdrop);
+        rebuild(st.cfg); applyLights(st.cfg.light); applyQuality(st.cfg.quality);
+        scene.environment = st.cfg.envMap ? envTex : null;
+        scene.background = new THREE.Color(st.cfg.backdrop);
+        if (scene.fog) scene.fog.color = new THREE.Color(st.cfg.backdrop);
         ground.visible = st.showGround;
       }
-      if ((st.turntable || st.cfg.pose === 'spin') && !dragging && !tc?.dragging) orbit.theta += dt * (st.cfg.pose === 'spin' ? 1.6 : 0.55);
-      if (st.playing) { let nt = st.tlTime + dt; if (nt > 8) nt = 0; stateRef.current.tlTime = nt; if (!loop._lt || Math.abs(nt - loop._lt) > 0.03) { loop._lt = nt; setTlTime(nt); } }
+      renderer.toneMappingExposure = st.cfg.exposure != null ? st.cfg.exposure : 1.1;
+      if ((st.turntable || st.cfg.pose === 'spin') && !dragging && !(tc && tc.dragging)) orbit.theta += dt * (st.cfg.pose === 'spin' ? 1.6 : 0.55);
+      if (st.playing) { let nt = st.tlTime + dt; if (nt > TL_DUR) nt = 0; stateRef.current.tlTime = nt; if (!loop._lt || Math.abs(nt - loop._lt) > 0.03) { loop._lt = nt; setTlTime(nt); } }
       if (parts) {
         const ki = keysAt(st.tlTime);
         if (ki && char) { applyPose(parts, { ...st.cfg, rig: ki.rig }, now / 1000); char.position.set(ki.root.p[0], ki.root.p[1], ki.root.p[2]); userRootRotY = ki.root.ry || 0; }
         else applyPose(parts, st.cfg, now / 1000);
       }
-      applyReaction(now); updateFx(now); applyPhysics(now, dt); updateFalling(dt);
+      applyReaction(now);
+      applyPhysics(dt);
+      updateFx(now, dt);
       if (tc) {
         const gk = st.selNode + '|' + st.gizmoMode + '|' + st.gizmoSpace + '|' + st.gizmoOn;
         if (gk !== loop._gk) { loop._gk = gk; tc.setMode(st.gizmoMode); tc.setSpace(st.gizmoSpace); tc.visible = !!st.gizmoOn; tc.enabled = !!st.gizmoOn; const o = nodeObj(st.selNode); if (st.gizmoOn && o) tc.attach(o); else { try { tc.detach(); } catch (e) {} } }
       }
       if (char && st.selNode) { const so = nodeObj(st.selNode); if (so) { selBox.visible = true; selBox.box.setFromObject(so); } else selBox.visible = false; }
       setCam();
-      const fov = st.cfg.camFov || 50; if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+      const fov = st.cfg.camFov || 50;
+      if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
       if (composer && ((st.cfg.bloom || 0) > 0 || st.cfg.dof)) {
         if (bloomPass) bloomPass.strength = st.cfg.bloom || 0;
         if (bokehPass) { bokehPass.enabled = !!st.cfg.dof; try { if (bokehPass.uniforms && bokehPass.uniforms['focus']) bokehPass.uniforms['focus'].value = orbit.radius; } catch (e) {} }
@@ -712,14 +908,14 @@ export default function Character3DStudio({ say, onSendToStage }) {
   }, []);
 
   const dl = (href, name) => { const a = document.createElement('a'); a.href = href; a.download = name; a.click(); };
-  const doPNG = () => { dl(apiRef.current.capturePNG(), `${cfg.name}-360.png`); say('3D snapshot exported 📸'); };
+  const dlBlob = (content, name, type) => { const u = URL.createObjectURL(new Blob([content], { type })); dl(u, name); setTimeout(() => URL.revokeObjectURL(u), 5000); };
+  const doPNG = () => { dl(apiRef.current.capturePNG(), `${cfg.name}-ultra.png`); say('Ultra PNG exported 📸'); };
   const doTurnaround = () => { dl(apiRef.current.captureTurnaround(), `${cfg.name}-turnaround.png`); say('360° turnaround sheet exported 🔄'); };
-  const doWebP = async () => { const b = await apiRef.current.captureWebP(); if (b) { const u = URL.createObjectURL(b); dl(u, `${cfg.name}-ultra.webp`); setTimeout(() => URL.revokeObjectURL(u), 5000); say('Ultra WebP snapshot exported 🖼️'); } };
-  const doOBJ = () => { const txt = apiRef.current.exportOBJ(); downloadBlobUrl(txt, `${cfg.name}.obj`, 'text/plain'); say('OBJ model exported 🧊'); };
-  const downloadBlobUrl = (content, name, type) => { const u = URL.createObjectURL(new Blob([content], { type })); dl(u, name); setTimeout(() => URL.revokeObjectURL(u), 5000); };
-  const doGLB = async () => { try { const r = await apiRef.current.exportGLB(); const blob = r instanceof ArrayBuffer ? new Blob([r], { type: 'model/gltf-binary' }) : new Blob([JSON.stringify(r)], { type: 'model/gltf+json' }); const url = URL.createObjectURL(blob); dl(url, `${cfg.name}.glb`); setTimeout(() => URL.revokeObjectURL(url), 5000); say('GLB 3D model exported 🧊'); } catch (e) { say('GLB export failed: ' + e.message); } };
+  const doWebP = async () => { const b = await apiRef.current.captureWebP(); if (b) { const u = URL.createObjectURL(b); dl(u, `${cfg.name}-ultra.webp`); setTimeout(() => URL.revokeObjectURL(u), 5000); say('Ultra WebP exported 🖼️'); } };
+  const doOBJ = () => { dlBlob(apiRef.current.exportOBJ(), `${cfg.name}.obj`, 'text/plain'); say('OBJ exported 🧊'); };
+  const doGLB = async () => { try { const r = await apiRef.current.exportGLB(); const blob = r instanceof ArrayBuffer ? new Blob([r], { type: 'model/gltf-binary' }) : new Blob([JSON.stringify(r)], { type: 'model/gltf+json' }); const u = URL.createObjectURL(blob); dl(u, `${cfg.name}.glb`); setTimeout(() => URL.revokeObjectURL(u), 5000); say('GLB exported 🧊'); } catch (e) { say('GLB export failed: ' + e.message); } };
   const sendToStage = () => { const url = apiRef.current.capturePNG(); onSendToStage?.(url, `${cfg.name} 3D render`); };
-  const saveCast = () => { const list = [{ ...cfg, id: Date.now() }, ...cast].slice(0, 24); setCast(list); localStorage.setItem('lively_cast3d', JSON.stringify(list)); say(`Saved “${cfg.name}” to 3D cast`); };
+  const saveCast = () => { const list = [{ ...cfg, id: Date.now() }, ...cast].slice(0, 24); setCast(list); try { localStorage.setItem('lively_cast3d_v7', JSON.stringify(list)); } catch {} say(`Saved “${cfg.name}” to 3D cast`); };
 
   const Seg = ({ label, val, opts, on }) => <div className="field"><label>{label}</label><div className="seg">{opts.map(o => <button key={o} className={val === o ? 'on' : ''} onClick={() => on(o)}>{o}</button>)}</div></div>;
   const Slider = ({ label, k, mn, mx, st = 0.05, u = '×' }) => <div className="range-row"><span>{label}</span><input type="range" min={mn} max={mx} step={st} value={cfg[k]} onChange={e => set({ [k]: +e.target.value })} /><b>{Number(cfg[k]).toFixed(2)}{u}</b></div>;
@@ -731,16 +927,16 @@ export default function Character3DStudio({ say, onSendToStage }) {
   const visFlag = { jacket: cfg.jacket, cape: cfg.cape, belt: cfg.belt, skirt: cfg.bottomStyle === 'skirt', scarf: (cfg.acc || []).includes('scarf'), bag: (cfg.acc || []).includes('bag') };
   const visibleNodes = NODE_DEFS.filter(([id]) => (id in visFlag ? visFlag[id] : true));
   const selLabel = (NODE_DEFS.find(n => n[0] === selNode) || [])[1] || selNode;
+  const Sw = ({ label, colors, val, onPick, custom }) => <div className="field"><label>{label}</label><div className="swatches">{colors.map(c => <button key={c} className={`sw ${val === c ? 'on' : ''}`} style={{ background: c }} onClick={() => onPick(c)} />)}{custom && <input type="color" className="sw" value={val} onChange={e => onPick(e.target.value)} />}</div></div>;
 
   return <div>
-    <div className="preset-row">{CHAR3D_PRESETS.map((p, i) => <button key={i} className="preset" onClick={() => setCfg({ ...p })}><div style={{ fontSize: 34, padding: '14px 0' }}>{i === 1 ? '🤖' : i === 2 ? '🧸' : i === 5 ? '🦊' : i === 4 ? '👽' : i === 3 ? '🛹' : '🎧'}</div><div className="small"><b>{p.name}</b><br /><span className="muted">{p.species} · {p.finish}</span></div></button>)}</div>
+    <div className="preset-row">{CHAR3D_PRESETS.map((p, i) => <button key={i} className="preset" onClick={() => setCfg({ ...CHAR3D_DEFAULT, ...p })}><div style={{ fontSize: 34, padding: '14px 0' }}>{i === 1 ? '🤖' : i === 2 ? '🧸' : i === 5 ? '🦊' : i === 4 ? '👽' : i === 3 ? '🛹' : '🎧'}</div><div className="small"><b>{p.name}</b><br /><span className="muted">{p.species} · {p.finish}</span></div></button>)}</div>
     <div className="ed-grid">
-      {/* ── Left: outliner + transform tools ── */}
       <div>
         <div className="ed-panel">
           <p className="ed-panel-head">Scene Outliner</p>
           <div className="outliner">
-            {visibleNodes.map(([id, label, icon]) => <button key={id} className={`node-row ${selNode === id ? 'sel' : ''}`} onClick={() => setSelNode(id)}><span className="nic">{icon}</span><span>{label}</span>{(cfg.partMats || {})[id] && <span className="nkey" title="Material override">◆mat</span>}<span className="nkey">{id}</span></button>)}
+            {visibleNodes.map(([id, label, icon]) => <button key={id} className={`node-row ${selNode === id ? 'sel' : ''}`} onClick={() => setSelNode(id)}><span className="nic">{icon}</span><span>{label}</span>{(cfg.partMats || {})[id] && <span className="nkey">◆mat</span>}<span className="nkey">{id}</span></button>)}
           </div>
           <p className="small muted" style={{ marginTop: 10 }}>Click a part in the viewport or outliner to select it. Gold box = selection.</p>
           <div className="ed-sec" style={{ marginTop: 18 }}>
@@ -765,7 +961,6 @@ export default function Character3DStudio({ say, onSendToStage }) {
           </div>
         </div>
       </div>
-      {/* ── Center: viewport + timeline + actions ── */}
       <div>
         <div className="stage-wrap" style={{ position: 'relative', height: 560 }}>
           <div ref={mountRef} style={{ position: 'absolute', inset: 0 }} />
@@ -775,7 +970,7 @@ export default function Character3DStudio({ say, onSendToStage }) {
               <span className="chip">◆ {selLabel}</span>
               <span className="chip muted" style={{ color: '#a79b88' }}>Drag orbit · scroll zoom · pinch · click part to select</span>
             </div>
-            <span className="chip" style={{ background: 'rgba(191,160,95,.85)', color: '#171207' }}>{touchLabel}</span>
+            <span className="chip" style={{ background: 'rgba(191,160,95,.88)', color: '#171207' }}>{touchLabel}</span>
           </div>
           <div style={{ position: 'absolute', bottom: 12, left: 12, display: 'flex', gap: 7, flexWrap: 'wrap', zIndex: 4 }}>
             {[['Front', 0, 1.2], ['¾ View', 0.65, 1.12], ['Side', Math.PI / 2, 1.2], ['Back', Math.PI, 1.2], ['Top', 0.4, 0.35], ['Hero Low', 0.5, 1.45]].map(([l, th, ph]) => <button key={l} className="btn sm" onClick={() => apiRef.current.setView?.(th, ph, l)}>{l}</button>)}
@@ -789,7 +984,7 @@ export default function Character3DStudio({ say, onSendToStage }) {
           <div className="row" style={{ marginTop: 9 }}>
             <button className="btn sm primary" onClick={() => setPlaying(v => !v)}>{playing ? '⏸ Pause' : '▶ Play'}</button>
             <button className="btn sm" onClick={() => setTlTime(0)}>⏮ Start</button>
-            <button className="btn sm" onClick={() => { apiRef.current.addKeyframe?.(tlTime); say(`◆ Keyframe set at ${tlTime.toFixed(2)}s — rig + root transform captured`); }}>◆ Set Keyframe</button>
+            <button className="btn sm" onClick={() => { apiRef.current.addKeyframe?.(tlTime); say(`◆ Keyframe set at ${tlTime.toFixed(2)}s — rig + root captured`); }}>◆ Set Keyframe</button>
             <button className="btn sm danger" onClick={() => setKeys([])}>Clear keys</button>
           </div>
           <div className="tl-bar" onClick={e => { const r = e.currentTarget.getBoundingClientRect(); setTlTime(Math.min(TL_DUR, Math.max(0, (e.clientX - r.left) / r.width * TL_DUR))); }}>
@@ -798,12 +993,12 @@ export default function Character3DStudio({ say, onSendToStage }) {
           </div>
           <div className="tl-ruler"><span>0s</span><span>2s</span><span>4s</span><span>6s</span><span>8s</span></div>
           <input type="range" min="0" max={TL_DUR} step="0.01" value={tlTime} onChange={e => setTlTime(+e.target.value)} style={{ width: '100%', marginTop: 4 }} />
-          <p className="small muted" style={{ margin: '2px 0 0' }}>Pose the rig (right panel) and/or move the root with the gizmo, scrub the playhead, then ◆ at key moments — playback interpolates rig + root motion.</p>
+          <p className="small muted" style={{ margin: '2px 0 0' }}>Pose the rig and/or move the root with the gizmo, scrub the playhead, then ◆ at key moments — playback interpolates rig + root motion.</p>
         </div>
         <div className="row" style={{ marginTop: 12, justifyContent: 'center' }}>
           <button className="btn" onClick={() => setCfg(c => random3D(c))}>🎲 Randomise 3D</button>
           <button className="btn" onClick={saveCast}>💾 Save to 3D cast</button>
-          <button className="btn cyan" onClick={doPNG}>📸 Snapshot PNG</button>
+          <button className="btn cyan" onClick={doPNG}>📸 Ultra PNG</button>
           <button className="btn primary" onClick={doTurnaround}>🔄 Turnaround Sheet</button>
           <button className="btn lime" onClick={doGLB}>🧊 Export GLB</button>
           <button className="btn" onClick={doOBJ}>Export OBJ</button>
@@ -814,11 +1009,10 @@ export default function Character3DStudio({ say, onSendToStage }) {
           {['poke', 'tickle', 'hug', 'hop', 'wave', 'spin', 'tear'].map(k => <button key={k} className="btn sm" onClick={() => apiRef.current.triggerReaction?.(k)}>{k === 'poke' ? '💖' : k === 'tickle' ? '😆' : k === 'hug' ? '🫶' : k === 'hop' ? '⭐' : k === 'wave' ? '👋' : k === 'tear' ? '✂️' : '✨'} {k}</button>)}
         </div>
         <div className="card" style={{ marginTop: 16 }}><h3>🧍 Saved 3D cast</h3><div className="sub">Click to load a saved character.</div>
-          {cast.length === 0 ? <p className="muted small">None yet — customise Nova-3D and hit “Save to 3D cast”.</p> :
+          {cast.length === 0 ? <p className="muted small">None yet — customise and hit “Save to 3D cast”.</p> :
             <div className="seg">{cast.map(c => <button key={c.id} onClick={() => setCfg({ ...CHAR3D_DEFAULT, ...c })}>{c.species === 'robot' ? '🤖' : c.species === 'fox' ? '🦊' : '🧍'} {c.name}</button>)}</div>}
         </div>
       </div>
-      {/* ── Right: inspector ── */}
       <div className="ed-panel">
         <div className="ed-sec">
           <p className="ed-panel-head">Character</p>
@@ -834,8 +1028,8 @@ export default function Character3DStudio({ say, onSendToStage }) {
           <Slider label="Limb thickness" k="limb" mn={0.6} mx={1.5} />
           <Slider label="Sculpt · Belly" k="belly" mn={0.65} mx={1.6} />
           <Slider label="Sculpt · Chest" k="chest" mn={0.7} mx={1.45} />
-          <div className="field"><label>Skin / shell</label><div className="swatches">{SWATCHES.skin.map(c => <button key={c} className={`sw ${cfg.skin === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ skin: c })} />)}<input type="color" className="sw" value={cfg.skin} onChange={e => set({ skin: e.target.value })} /></div></div>
-          <div className="field"><label>Hair colour</label><div className="swatches">{SWATCHES.hair.map(c => <button key={c} className={`sw ${cfg.hairColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ hairColor: c })} />)}<input type="color" className="sw" value={cfg.hairColor} onChange={e => set({ hairColor: e.target.value })} /></div></div>
+          <Sw label="Skin / shell" colors={SWATCHES.skin} val={cfg.skin} onPick={c => set({ skin: c })} custom />
+          <Sw label="Hair colour" colors={SWATCHES.hair} val={cfg.hairColor} onPick={c => set({ hairColor: c })} custom />
         </div>
         <div className="ed-sec">
           <p className="ed-panel-head">Wardrobe & Clothes</p>
@@ -849,19 +1043,19 @@ export default function Character3DStudio({ say, onSendToStage }) {
           {[['Layered jacket', 'jacket'], ['Hood up', 'hood'], ['Belt', 'belt'], ['Flowing cape', 'cape'], ['Elite gloves', 'gloves'], ['Realistic env reflections', 'envMap'], ['✂ Tear mode (tap clothes to rip)', 'tearMode']].map(([l, k]) =>
             <div className="toggle-row" key={k}><span className="small"><b>{l}</b></span><button className={`switch ${cfg[k] ? 'on' : ''}`} onClick={() => set({ [k]: !cfg[k] })} /></div>)}
           <Slider label="Cloth wind" k="clothWind" mn={0} mx={2.2} u="" />
-          <div className="field"><label>Outfit colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${cfg.outfitColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ outfitColor: c })} />)}<input type="color" className="sw" value={cfg.outfitColor} onChange={e => set({ outfitColor: e.target.value })} /></div></div>
-          <div className="field"><label>Shoe colour</label><div className="swatches">{SWATCHES.hair.map(c => <button key={c} className={`sw ${cfg.shoeColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ shoeColor: c })} />)}<input type="color" className="sw" value={cfg.shoeColor} onChange={e => set({ shoeColor: e.target.value })} /></div></div>
-          <div className="field"><label>Bottoms colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${cfg.bottomColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ bottomColor: c })} />)}<input type="color" className="sw" value={cfg.bottomColor} onChange={e => set({ bottomColor: e.target.value })} /></div></div>
-          <div className="field"><label>Jacket colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${cfg.jacketColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ jacketColor: c })} />)}<input type="color" className="sw" value={cfg.jacketColor} onChange={e => set({ jacketColor: e.target.value })} /></div></div>
-          <div className="field"><label>Cape colour</label><div className="swatches">{['#dc2626', '#7c3aed', '#2563eb', '#111827', '#ec4899', '#f59e0b'].map(c => <button key={c} className={`sw ${cfg.capeColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ capeColor: c })} />)}<input type="color" className="sw" value={cfg.capeColor} onChange={e => set({ capeColor: e.target.value })} /></div></div>
+          <Sw label="Outfit colour" colors={SWATCHES.outfit} val={cfg.outfitColor} onPick={c => set({ outfitColor: c })} custom />
+          <Sw label="Shoe colour" colors={SWATCHES.hair} val={cfg.shoeColor} onPick={c => set({ shoeColor: c })} custom />
+          <Sw label="Bottoms colour" colors={SWATCHES.outfit} val={cfg.bottomColor} onPick={c => set({ bottomColor: c })} custom />
+          <Sw label="Jacket colour" colors={SWATCHES.outfit} val={cfg.jacketColor} onPick={c => set({ jacketColor: c })} custom />
+          <Sw label="Cape colour" colors={['#dc2626', '#7c3aed', '#2563eb', '#111827', '#ec4899', '#b45309']} val={cfg.capeColor} onPick={c => set({ capeColor: c })} />
         </div>
         <div className="ed-sec">
           <p className="ed-panel-head">Accessories & Jewellery</p>
           <Seg label="Accessory (base slot)" val={cfg.accessory} opts={['none', 'headphones', 'glasses', 'sunglasses', 'cap', 'crown', 'bow', 'antenna']} on={v => set({ accessory: v })} />
           <div className="field"><label>💎 Mix & match accessories (tap to toggle layers)</label><div className="seg elite-sets">{[['🎧', 'headphones'], ['👓', 'glasses'], ['🕶', 'sunglasses'], ['🧢', 'cap'], ['👑', 'crown'], ['🎀', 'bow'], ['📡', 'antenna'], ['💠 Earrings', 'earrings'], ['📿 Necklace', 'necklace'], ['⌚ Watch', 'watch'], ['🧣 Scarf', 'scarf'], ['👜 Bag', 'bag']].map(([e, k]) => { const on = (cfg.acc || []).includes(k); return <button key={k} className={on ? 'on' : ''} onClick={() => set({ acc: on ? (cfg.acc || []).filter(a => a !== k) : [...(cfg.acc || []), k] })}>{e} {k}</button>; })}</div></div>
           <Seg label="Jewellery metal" val={cfg.metal || 'gold'} opts={['gold', 'silver', 'rose']} on={v => set({ metal: v })} />
-          <div className="field"><label>Scarf colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${cfg.scarfColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ scarfColor: c })} />)}<input type="color" className="sw" value={cfg.scarfColor} onChange={e => set({ scarfColor: e.target.value })} /></div></div>
-          <div className="field"><label>Bag colour</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${cfg.bagColor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ bagColor: c })} />)}<input type="color" className="sw" value={cfg.bagColor} onChange={e => set({ bagColor: e.target.value })} /></div></div>
+          <Sw label="Scarf colour" colors={SWATCHES.outfit} val={cfg.scarfColor} onPick={c => set({ scarfColor: c })} custom />
+          <Sw label="Bag colour" colors={SWATCHES.outfit} val={cfg.bagColor} onPick={c => set({ bagColor: c })} custom />
         </div>
         <div className="ed-sec">
           <p className="ed-panel-head">Rig & Pose Offsets</p>
@@ -880,7 +1074,7 @@ export default function Character3DStudio({ say, onSendToStage }) {
           {selNode === 'root' || selNode === 'lighting' ? <p className="small muted">Select a part (head, torso, arm, garment…) in the outliner or viewport to override its material.</p> : <>
             <div className="mat-preview" style={{ background: selOv.finish === 'metallic' ? 'linear-gradient(135deg,#d8c690,#6b5316)' : selOv.finish === 'neon' ? (selOv.color || '#bfa05f') : selOv.finish === 'glossy' ? 'linear-gradient(135deg,#5a5040,#241f19)' : selOv.finish === 'clay' ? '#4a3f30' : 'linear-gradient(135deg,#3a332a,#171512)' }} />
             <Seg label="Finish override" val={selOv.finish || 'matte'} opts={['matte', 'glossy', 'metallic', 'clay', 'neon']} on={v => setMat({ finish: v })} />
-            <div className="field"><label>Colour override</label><div className="swatches">{SWATCHES.outfit.map(c => <button key={c} className={`sw ${selOv.color === c ? 'on' : ''}`} style={{ background: c }} onClick={() => setMat({ color: c })} />)}<input type="color" className="sw" value={selOv.color || '#bfa05f'} onChange={e => setMat({ color: e.target.value })} /></div></div>
+            <Sw label="Colour override" colors={SWATCHES.outfit} val={selOv.color || '#bfa05f'} onPick={c => setMat({ color: c })} custom />
             <InSlider label="Roughness" val={selOv.rough != null ? selOv.rough : 0.85} mn={0} mx={1} on={v => setMat({ rough: v })} />
             <InSlider label="Metalness" val={selOv.metal != null ? selOv.metal : 0} mn={0} mx={1} on={v => setMat({ metal: v })} />
             <button className="btn sm danger" onClick={clearMat}>✕ Clear override</button>
@@ -890,9 +1084,10 @@ export default function Character3DStudio({ say, onSendToStage }) {
           <p className="ed-panel-head">Camera & Cinematic</p>
           <Seg label="Lighting rig" val={cfg.light} opts={['studio', 'neon', 'sunset', 'noir']} on={v => set({ light: v })} />
           <InSlider label="Lens FOV" val={cfg.camFov || 50} mn={24} mx={90} st={1} fmt={v => Math.round(v) + '°'} on={v => set({ camFov: v })} />
+          <InSlider label="Exposure" val={cfg.exposure || 1.1} mn={0.4} mx={2} on={v => set({ exposure: v })} fmt={v => Number(v).toFixed(2)} />
           <InSlider label="Bloom glow" val={cfg.bloom || 0} mn={0} mx={1.6} on={v => set({ bloom: v })} />
           <div className="toggle-row"><span className="small"><b>Depth of field</b></span><button className={`switch ${cfg.dof ? 'on' : ''}`} onClick={() => set({ dof: !cfg.dof })} /></div>
-          <div className="field" style={{ marginTop: 10 }}><label>Backdrop</label><div className="swatches">{['#171736', '#0b1026', '#2b1030', '#052e16', '#3b1d0a', '#101a3a', '#450a0a', '#f8fafc', '#0b0a09', '#1a1714'].map(c => <button key={c} className={`sw ${cfg.backdrop === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ backdrop: c })} />)}<input type="color" className="sw" value={cfg.backdrop} onChange={e => set({ backdrop: e.target.value })} /></div></div>
+          <div style={{ marginTop: 10 }}><Sw label="Backdrop" colors={['#171736', '#0b1026', '#2b1030', '#052e16', '#3b1d0a', '#101a3a', '#450a0a', '#f8fafc', '#0b0a09', '#1a1714']} val={cfg.backdrop} onPick={c => set({ backdrop: c })} custom /></div>
           {[['Turntable auto-rotate', turntable, setTurntable], ['Wireframe X-ray', wireframe, setWireframe], ['Studio floor', showGround, setShowGround]].map(([l, v, fn]) =>
             <div className="toggle-row" key={l}><span className="small"><b>{l}</b></span><button className={`switch ${v ? 'on' : ''}`} onClick={() => fn(!v)} /></div>)}
         </div>
